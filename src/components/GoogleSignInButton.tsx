@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Colors, Radii } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -20,6 +21,7 @@ export function GoogleSignInButton({
   onRequires2FA,
 }: GoogleSignInButtonProps) {
   const { loginWithGoogle } = useAuth();
+  const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
@@ -88,7 +90,7 @@ export function GoogleSignInButton({
     <View>
       <View style={styles.dividerRow}>
         <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
+        <Text style={styles.dividerText}>{t('or')}</Text>
         <View style={styles.dividerLine} />
       </View>
 

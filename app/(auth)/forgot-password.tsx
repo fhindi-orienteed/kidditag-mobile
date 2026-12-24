@@ -13,11 +13,14 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../../src/services/api';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
 import { Colors } from '../../src/theme';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const { t, isRtl } = useLanguage();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -25,7 +28,7 @@ export default function ForgotPasswordScreen() {
 
   const handleSubmit = async () => {
     if (!email.trim()) {
-      setError('Please enter your account email.');
+      setError(t('errEnterEmail'));
       return;
     }
     setError(null);
@@ -40,53 +43,55 @@ export default function ForgotPasswordScreen() {
     }
   };
 
+  const textAlignStyle = isRtl ? ({ textAlign: 'right' } as const) : ({ textAlign: 'left' } as const);
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.brandRow}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
-          </View>
+        <View style={[styles.topBar, isRtl && styles.rowReverse]}>
+          <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+          <LanguageSwitcher />
+        </View>
 
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Card style={styles.card}>
             {sent ? (
               <View style={styles.successBox}>
                 <Ionicons name="checkmark-circle-outline" size={64} color={Colors.green} />
-                <Text style={styles.successTitle}>Recovery Link Sent</Text>
+                <Text style={styles.successTitle}>{t('recoverySent')}</Text>
                 <Text style={styles.successText}>
                   If an account exists for {email}, you will receive password reset instructions shortly.
                 </Text>
                 <PrimaryButton
-                  title="Return to Sign In"
+                  title={t('returnToSignIn')}
                   onPress={() => router.replace('/(auth)/login')}
                   style={{ width: '100%', marginTop: 18 }}
                 />
               </View>
             ) : (
               <>
-                <Text style={styles.title}>Reset Password</Text>
-                <Text style={styles.subtitle}>
-                  Enter your email and we will send you a secure link to reset your password.
-                </Text>
+                <Text style={[styles.title, textAlignStyle]}>{t('resetTitle')}</Text>
+                <Text style={[styles.subtitle, textAlignStyle]}>{t('resetSubtitle')}</Text>
 
                 <InputField
-                  label="Email"
+                  label={t('email')}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  placeholder="parent@example.com"
+                  placeholder={t('emailPlaceholder')}
+                  style={textAlignStyle}
                 />
 
-                {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
+                {error ? <Text style={[styles.errorBanner, textAlignStyle]}>{error}</Text> : null}
 
-                <PrimaryButton title="Send Reset Link" onPress={handleSubmit} loading={loading} />
+                <PrimaryButton title={t('sendResetLink')} onPress={handleSubmit} loading={loading} />
 
                 <TouchableOpacity onPress={() => router.back()} style={styles.backLink}>
-                  <Text style={styles.linkText}>Back to Sign In</Text>
+                  <Text style={styles.linkText}>{t('backToSignIn')}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -99,9 +104,17 @@ export default function ForgotPasswordScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
-  brandRow: { alignItems: 'center', marginBottom: 24 },
-  logo: { width: 170, height: 48 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 6,
+  },
+  rowReverse: { flexDirection: 'row-reverse' },
+  logo: { width: 132, height: 38 },
+  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: 10 },
   card: { padding: 22 },
   title: { fontSize: 22, fontWeight: '800', color: Colors.text, marginBottom: 6 },
   subtitle: { fontSize: 14, color: Colors.textMuted, marginBottom: 20, lineHeight: 20 },

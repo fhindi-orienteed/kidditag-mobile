@@ -12,12 +12,15 @@ import {
 import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { Card, InputField, PrimaryButton } from '../../src/components/UI';
 import { GoogleSignInButton } from '../../src/components/GoogleSignInButton';
+import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
 import { Colors } from '../../src/theme';
 
 export default function LoginScreen() {
   const { login, verify2FA } = useAuth();
+  const { t, isRtl } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
@@ -27,7 +30,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
-      setError('Please enter your email and password.');
+      setError(t('errMissingCreds'));
       return;
     }
     setError(null);
@@ -46,7 +49,7 @@ export default function LoginScreen() {
 
   const handleVerify2FA = async () => {
     if (!tempToken || otpCode.trim().length < 6) {
-      setError('Please enter the 6-digit verification code.');
+      setError(t('errInvalidOtp'));
       return;
     }
     setError(null);
@@ -60,37 +63,38 @@ export default function LoginScreen() {
     }
   };
 
+  const textAlignStyle = isRtl ? ({ textAlign: 'right' } as const) : ({ textAlign: 'left' } as const);
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.brandRow}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
-          </View>
+        <View style={[styles.topBar, isRtl && styles.rowReverse]}>
+          <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+          <LanguageSwitcher />
+        </View>
 
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Card style={styles.card}>
             {tempToken ? (
               <>
-                <Text style={styles.title}>Two-Factor Verification</Text>
-                <Text style={styles.subtitle}>
-                  Enter the 6-digit code from your authenticator app.
-                </Text>
+                <Text style={[styles.title, textAlignStyle]}>{t('twoFactorTitle')}</Text>
+                <Text style={[styles.subtitle, textAlignStyle]}>{t('twoFactorSubtitle')}</Text>
 
                 <InputField
-                  label="6-Digit Code"
+                  label={t('sixDigitCode')}
                   value={otpCode}
-                  onChangeText={(t) => setOtpCode(t.replace(/[^0-9]/g, '').slice(0, 6))}
+                  onChangeText={(val) => setOtpCode(val.replace(/[^0-9]/g, '').slice(0, 6))}
                   keyboardType="number-pad"
                   placeholder="000000"
                   maxLength={6}
                 />
 
-                {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
+                {error ? <Text style={[styles.errorBanner, textAlignStyle]}>{error}</Text> : null}
 
-                <PrimaryButton title="Verify & Sign In" onPress={handleVerify2FA} loading={loading} />
+                <PrimaryButton title={t('verifyAndSignIn')} onPress={handleVerify2FA} loading={loading} />
 
                 <TouchableOpacity
                   onPress={() => {
@@ -100,56 +104,56 @@ export default function LoginScreen() {
                   }}
                   style={styles.backLink}
                 >
-                  <Text style={styles.linkText}>Back to Sign In</Text>
+                  <Text style={styles.linkText}>{t('backToSignIn')}</Text>
                 </TouchableOpacity>
               </>
             ) : (
               <>
-                <Text style={styles.title}>Welcome back</Text>
-                <Text style={styles.subtitle}>
-                  Sign in to manage your children, smart tags, and emergency contacts.
-                </Text>
+                <Text style={[styles.title, textAlignStyle]}>{t('welcomeBack')}</Text>
+                <Text style={[styles.subtitle, textAlignStyle]}>{t('loginSubtitle')}</Text>
 
                 <InputField
-                  label="Email"
+                  label={t('email')}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  placeholder="parent@example.com"
+                  placeholder={t('emailPlaceholder')}
+                  style={textAlignStyle}
                 />
 
                 <InputField
-                  label="Password"
+                  label={t('password')}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
-                  placeholder="Enter your password"
+                  placeholder={t('passwordPlaceholder')}
+                  style={textAlignStyle}
                 />
 
-                <View style={styles.forgotRow}>
+                <View style={[styles.forgotRow, isRtl && { alignItems: 'flex-start' }]}>
                   <Link href="/(auth)/forgot-password" asChild>
                     <TouchableOpacity>
-                      <Text style={styles.linkText}>Forgot password?</Text>
+                      <Text style={styles.linkText}>{t('forgotPassword')}</Text>
                     </TouchableOpacity>
                   </Link>
                 </View>
 
-                {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
+                {error ? <Text style={[styles.errorBanner, textAlignStyle]}>{error}</Text> : null}
 
-                <PrimaryButton title="Sign In" onPress={handleLogin} loading={loading} />
+                <PrimaryButton title={t('signIn')} onPress={handleLogin} loading={loading} />
 
                 <GoogleSignInButton
-                  label="Continue with Google"
+                  label={t('continueGoogle')}
                   onError={(msg) => setError(msg || null)}
                   onRequires2FA={(token) => setTempToken(token)}
                 />
 
-                <View style={styles.footerRow}>
-                  <Text style={styles.footerText}>Don't have an account? </Text>
+                <View style={[styles.footerRow, isRtl && styles.rowReverse]}>
+                  <Text style={styles.footerText}>{t('noAccount')}</Text>
                   <Link href="/(auth)/register" asChild>
                     <TouchableOpacity>
-                      <Text style={styles.linkText}>Create account</Text>
+                      <Text style={styles.linkText}>{t('createAccount')}</Text>
                     </TouchableOpacity>
                   </Link>
                 </View>
@@ -164,9 +168,19 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
-  brandRow: { alignItems: 'center', marginBottom: 24 },
-  logo: { width: 170, height: 48 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 6,
+  },
+  rowReverse: {
+    flexDirection: 'row-reverse',
+  },
+  logo: { width: 132, height: 38 },
+  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: 10 },
   card: { padding: 22 },
   title: { fontSize: 22, fontWeight: '800', color: Colors.text, marginBottom: 6 },
   subtitle: { fontSize: 14, color: Colors.textMuted, marginBottom: 20, lineHeight: 20 },

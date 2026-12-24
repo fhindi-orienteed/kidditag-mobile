@@ -13,12 +13,15 @@ import { Link, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { Card, InputField, PrimaryButton } from '../../src/components/UI';
 import { GoogleSignInButton } from '../../src/components/GoogleSignInButton';
+import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
 import { Colors } from '../../src/theme';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
+  const { t, isRtl } = useLanguage();
   const router = useRouter();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -31,15 +34,15 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
-      setError('Please fill in all required fields.');
+      setError(t('errFillAll'));
       return;
     }
     if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
+      setError(t('errPasswordShort'));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('errPasswordMismatch'));
       return;
     }
 
@@ -58,94 +61,100 @@ export default function RegisterScreen() {
     }
   };
 
+  const textAlignStyle = isRtl ? ({ textAlign: 'right' } as const) : ({ textAlign: 'left' } as const);
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.brandRow}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
-          </View>
+        <View style={[styles.topBar, isRtl && styles.rowReverse]}>
+          <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+          <LanguageSwitcher />
+        </View>
 
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <Card style={styles.card}>
             {successMsg ? (
               <View style={styles.successBox}>
                 <Ionicons name="checkmark-circle-outline" size={64} color={Colors.green} />
-                <Text style={styles.successTitle}>Account Created</Text>
+                <Text style={styles.successTitle}>{t('accountCreated')}</Text>
                 <Text style={styles.successText}>{successMsg}</Text>
                 <PrimaryButton
-                  title="Go to Sign In"
+                  title={t('goToSignIn')}
                   onPress={() => router.replace('/(auth)/login')}
                   style={{ width: '100%', marginTop: 18 }}
                 />
               </View>
             ) : (
               <>
-                <Text style={styles.title}>Create your account</Text>
-                <Text style={styles.subtitle}>
-                  Start protecting your family with KiddieTag smart safety tags.
-                </Text>
+                <Text style={[styles.title, textAlignStyle]}>{t('registerTitle')}</Text>
+                <Text style={[styles.subtitle, textAlignStyle]}>{t('registerSubtitle')}</Text>
 
-                <View style={styles.row}>
+                <View style={[styles.row, isRtl && styles.rowReverse]}>
                   <View style={{ flex: 1 }}>
                     <InputField
-                      label="First Name"
+                      label={t('firstName')}
                       value={firstName}
                       onChangeText={setFirstName}
                       placeholder="Sarah"
+                      style={textAlignStyle}
                     />
                   </View>
                   <View style={{ flex: 1 }}>
                     <InputField
-                      label="Last Name"
+                      label={t('lastName')}
                       value={lastName}
                       onChangeText={setLastName}
                       placeholder="Sinclair"
+                      style={textAlignStyle}
                     />
                   </View>
                 </View>
 
                 <InputField
-                  label="Email"
+                  label={t('email')}
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
-                  placeholder="parent@example.com"
+                  placeholder={t('emailPlaceholder')}
+                  style={textAlignStyle}
                 />
 
                 <InputField
-                  label="Password"
+                  label={t('password')}
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
-                  placeholder="At least 6 characters"
+                  placeholder={t('passwordMinHint')}
+                  style={textAlignStyle}
                 />
 
                 <InputField
-                  label="Confirm Password"
+                  label={t('confirmPassword')}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry
-                  placeholder="Re-enter password"
+                  placeholder={t('reenterPassword')}
+                  style={textAlignStyle}
                 />
 
-                {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
+                {error ? <Text style={[styles.errorBanner, textAlignStyle]}>{error}</Text> : null}
 
-                <PrimaryButton title="Create Account" onPress={handleRegister} loading={loading} />
+                <PrimaryButton title={t('createAccount')} onPress={handleRegister} loading={loading} />
 
                 <GoogleSignInButton
-                  label="Sign up with Google"
+                  label={t('signUpGoogle')}
                   onError={(msg) => setError(msg || null)}
                 />
 
-                <View style={styles.footerRow}>
-                  <Text style={styles.footerText}>Already have an account? </Text>
+                <View style={[styles.footerRow, isRtl && styles.rowReverse]}>
+                  <Text style={styles.footerText}>{t('alreadyHaveAccount')}</Text>
                   <Link href="/(auth)/login" asChild>
                     <TouchableOpacity>
-                      <Text style={styles.linkText}>Sign in</Text>
+                      <Text style={styles.linkText}>{t('signInLink')}</Text>
                     </TouchableOpacity>
                   </Link>
                 </View>
@@ -160,9 +169,17 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
-  brandRow: { alignItems: 'center', marginBottom: 20 },
-  logo: { width: 170, height: 48 },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 6,
+  },
+  rowReverse: { flexDirection: 'row-reverse' },
+  logo: { width: 132, height: 38 },
+  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: 10 },
   card: { padding: 22 },
   row: { flexDirection: 'row', gap: 10 },
   title: { fontSize: 22, fontWeight: '800', color: Colors.text, marginBottom: 6 },
