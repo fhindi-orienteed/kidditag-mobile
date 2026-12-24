@@ -117,7 +117,11 @@ export default function LoginScreen() {
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
+                  autoCorrect={false}
                   keyboardType="email-address"
+                  textContentType="username"
+                  autoComplete="username"
+                  importantForAutofill="yes"
                   placeholder={t('emailPlaceholder')}
                   style={textAlignStyle}
                 />
@@ -127,6 +131,9 @@ export default function LoginScreen() {
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
+                  textContentType="password"
+                  autoComplete="current-password"
+                  importantForAutofill="yes"
                   placeholder={t('passwordPlaceholder')}
                   style={textAlignStyle}
                 />

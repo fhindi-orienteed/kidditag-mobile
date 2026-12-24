@@ -16,6 +16,10 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.kidditag.mobile",
+      "associatedDomains": [
+        "webcredentials:www.kidditag.app",
+        "webcredentials:kidditag.app"
+      ],
       "infoPlist": {
         "UIBackgroundModes": ["remote-notification"]
       }

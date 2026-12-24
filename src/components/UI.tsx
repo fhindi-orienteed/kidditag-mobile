@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   StyleProp,
@@ -10,6 +10,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radii } from '../theme';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -62,21 +63,43 @@ export function PrimaryButton({
 export function InputField({
   label,
   error,
+  secureTextEntry,
   ...props
 }: TextInputProps & { label: string; error?: string }) {
+  const [hidden, setHidden] = useState(Boolean(secureTextEntry));
+  const isPasswordField = Boolean(secureTextEntry);
+
   return (
     <View style={styles.fieldWrap}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <TextInput
-        placeholderTextColor={Colors.textLight}
-        {...props}
-        style={[
-          styles.input,
-          props.multiline && styles.inputMultiline,
-          error ? styles.inputError : null,
-          props.style,
-        ]}
-      />
+      <View style={styles.inputContainer}>
+        <TextInput
+          placeholderTextColor={Colors.textLight}
+          {...props}
+          secureTextEntry={isPasswordField ? hidden : false}
+          style={[
+            styles.input,
+            isPasswordField && styles.inputWithEye,
+            props.multiline && styles.inputMultiline,
+            error ? styles.inputError : null,
+            props.style,
+          ]}
+        />
+        {isPasswordField ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setHidden((prev) => !prev)}
+            style={styles.eyeBtn}
+            accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
+          >
+            <Ionicons
+              name={hidden ? 'eye-outline' : 'eye-off-outline'}
+              size={20}
+              color={Colors.textMuted}
+            />
+          </TouchableOpacity>
+        ) : null}
+      </View>
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
@@ -162,6 +185,10 @@ const styles = StyleSheet.create({
     color: Colors.text,
     marginBottom: 6,
   },
+  inputContainer: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
   input: {
     backgroundColor: Colors.surface,
     borderWidth: 1,
@@ -171,6 +198,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     color: Colors.text,
+  },
+  inputWithEye: {
+    paddingRight: 44,
+  },
+  eyeBtn: {
+    position: 'absolute',
+    right: 12,
+    padding: 4,
   },
   inputMultiline: {
     minHeight: 84,

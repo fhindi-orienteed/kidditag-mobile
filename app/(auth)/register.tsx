@@ -118,7 +118,11 @@ export default function RegisterScreen() {
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
+                  autoCorrect={false}
                   keyboardType="email-address"
+                  textContentType="emailAddress"
+                  autoComplete="email"
+                  importantForAutofill="yes"
                   placeholder={t('emailPlaceholder')}
                   style={textAlignStyle}
                 />
@@ -128,6 +132,9 @@ export default function RegisterScreen() {
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
+                  textContentType="newPassword"
+                  autoComplete="new-password"
+                  importantForAutofill="yes"
                   placeholder={t('passwordMinHint')}
                   style={textAlignStyle}
                 />
@@ -137,6 +144,9 @@ export default function RegisterScreen() {
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry
+                  textContentType="newPassword"
+                  autoComplete="new-password"
+                  importantForAutofill="yes"
                   placeholder={t('reenterPassword')}
                   style={textAlignStyle}
                 />
