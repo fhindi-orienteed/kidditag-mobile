@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, Card } from '../../src/components/UI';
+import { Badge, Card, EmptyState } from '../../src/components/UI';
 import { Colors, Radii } from '../../src/theme';
 import type { AccountNotification, ChildProfile, EmergencyContact, SmartTag } from '../../src/types';
 
@@ -230,13 +230,15 @@ export default function OverviewScreen() {
             </TouchableOpacity>
           </View>
 
-          <Card>
-            {recentNotifications.length === 0 ? (
-              <Text style={styles.emptyText}>
-                No notifications yet. Tag scan alerts and account updates will appear here.
-              </Text>
-            ) : (
-              recentNotifications.map((item, idx) => (
+          {recentNotifications.length === 0 ? (
+            <EmptyState
+              icon="notifications-off-outline"
+              title="No notifications yet"
+              description="Tag scan alerts, account updates, and billing activity will appear here."
+            />
+          ) : (
+            <Card>
+              {recentNotifications.map((item, idx) => (
                 <TouchableOpacity
                   key={item.id}
                   onPress={() => router.push('/notifications')}
@@ -263,9 +265,9 @@ export default function OverviewScreen() {
                     </Text>
                   </View>
                 </TouchableOpacity>
-              ))
-            )}
-          </Card>
+              ))}
+            </Card>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -422,7 +424,7 @@ const styles = StyleSheet.create({
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 22 },
   statTouch: { width: '48.2%' },
-  statCard: { padding: 14 },
+  statCard: { padding: 14, alignItems: 'center' },
   statIcon: {
     width: 38,
     height: 38,
@@ -431,8 +433,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 10,
   },
-  statNumber: { fontSize: 24, fontWeight: '800', color: Colors.text },
-  statLabel: { fontSize: 12, color: Colors.textMuted, fontWeight: '600', marginTop: 2 },
+  statNumber: { fontSize: 24, fontWeight: '800', color: Colors.text, textAlign: 'center' },
+  statLabel: { fontSize: 12, color: Colors.textMuted, fontWeight: '600', marginTop: 2, textAlign: 'center' },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',

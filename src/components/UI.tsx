@@ -127,11 +127,13 @@ export function Badge({
 }
 
 export function EmptyState({
+  icon,
   title,
   description,
   actionLabel,
   onAction,
 }: {
+  icon?: keyof typeof Ionicons.glyphMap;
   title: string;
   description: string;
   actionLabel?: string;
@@ -139,6 +141,11 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.emptyWrap}>
+      {icon ? (
+        <View style={styles.emptyIconCircle}>
+          <Ionicons name={icon} size={30} color={Colors.primary} />
+        </View>
+      ) : null}
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyDesc}>{description}</Text>
       {actionLabel && onAction ? (
@@ -232,8 +239,19 @@ const styles = StyleSheet.create({
   emptyWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 40,
     paddingHorizontal: 24,
+  },
+  emptyIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.primarySoft,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 16,
