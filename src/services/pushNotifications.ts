@@ -57,7 +57,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
         name: 'KiddieTag Safety Alerts',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#5832e5',
+        lightColor: '#582be8',
       });
     }
 

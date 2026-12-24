@@ -110,10 +110,14 @@ export default function NotificationsScreen() {
       <FlatList
         data={items}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[
+          styles.list,
+          items.length === 0 && styles.emptyList,
+        ]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
         ListEmptyComponent={
           <EmptyState
+            icon="notifications-off-outline"
             title="No notifications yet"
             description="Tag scan alerts, account updates, and billing activity will appear here."
           />
@@ -165,6 +169,7 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
   list: { padding: 16, paddingBottom: 32 },
+  emptyList: { flexGrow: 1, justifyContent: 'center' },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

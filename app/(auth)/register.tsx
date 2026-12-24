@@ -69,12 +69,15 @@ export default function RegisterScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View style={[styles.topBar, isRtl && styles.rowReverse]}>
-          <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+        <View style={[styles.topBar, isRtl && styles.topBarRtl]}>
           <LanguageSwitcher />
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.brandRow}>
+            <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+          </View>
+
           <Card style={styles.card}>
             {successMsg ? (
               <View style={styles.successBox}>
@@ -182,13 +185,15 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     paddingHorizontal: 20,
     paddingTop: 10,
-    paddingBottom: 6,
+    paddingBottom: 4,
   },
+  topBarRtl: { justifyContent: 'flex-start' },
   rowReverse: { flexDirection: 'row-reverse' },
-  logo: { width: 132, height: 38 },
+  brandRow: { alignItems: 'center', marginBottom: 22 },
+  logo: { width: 220, height: 64 },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: 10 },
   card: { padding: 22 },
   row: { flexDirection: 'row', gap: 10 },
