@@ -55,11 +55,13 @@ function RootNavigator() {
       <Stack.Screen
         name="notifications"
         options={{
-          headerShown: true,
-          title: 'Notifications',
-          headerTintColor: Colors.text,
-          headerStyle: { backgroundColor: Colors.surface },
-          headerShadowVisible: false,
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name="settings/profile"
+        options={{
+          headerShown: false,
         }}
       />
     </Stack>

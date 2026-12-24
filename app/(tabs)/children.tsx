@@ -14,6 +14,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors, Radii } from '../../src/theme';
 import type { ChildProfile } from '../../src/types';
 
@@ -130,20 +131,17 @@ export default function ChildrenScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenHeader
+        title="Children"
+        subtitle={`${children.length} ${children.length === 1 ? 'Child Profile' : 'Child Profiles'}`}
+        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        showBell
+      />
       <FlatList
         data={children}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
-        ListHeaderComponent={
-          <View style={styles.topRow}>
-            <Text style={styles.countText}>{children.length} Child Profiles</Text>
-            <TouchableOpacity style={styles.addBtn} onPress={openAdd}>
-              <Ionicons name="add" size={18} color="#fff" />
-              <Text style={styles.addBtnText}>Add Child</Text>
-            </TouchableOpacity>
-          </View>
-        }
         ListEmptyComponent={
           <EmptyState
             title="No children profiles yet"

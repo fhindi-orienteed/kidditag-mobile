@@ -11,6 +11,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api, { unwrapData } from '../src/services/api';
 import { Badge, Card, EmptyState } from '../src/components/UI';
+import { ScreenHeader } from '../src/components/ScreenHeader';
 import { Colors, Radii } from '../src/theme';
 import type { AccountNotification } from '../src/types';
 
@@ -92,21 +93,25 @@ export default function NotificationsScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenHeader
+        title="Notifications"
+        subtitle={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        showBack
+        rightAction={
+          unreadCount > 0
+            ? {
+                icon: 'checkmark-done-outline',
+                label: 'Read all',
+                onPress: handleMarkAllRead,
+              }
+            : undefined
+        }
+      />
       <FlatList
         data={items}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
-        ListHeaderComponent={
-          unreadCount > 0 ? (
-            <View style={styles.headerRow}>
-              <Text style={styles.unreadLabel}>{unreadCount} unread</Text>
-              <TouchableOpacity onPress={handleMarkAllRead}>
-                <Text style={styles.markAllText}>Mark all read</Text>
-              </TouchableOpacity>
-            </View>
-          ) : undefined
-        }
         ListEmptyComponent={
           <EmptyState
             title="No notifications yet"

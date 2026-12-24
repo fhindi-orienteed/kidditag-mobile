@@ -15,6 +15,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors, Radii } from '../../src/theme';
 import type { EmergencyContact } from '../../src/types';
 
@@ -117,20 +118,17 @@ export default function ContactsScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenHeader
+        title="Emergency Contacts"
+        subtitle={`${contacts.length} ${contacts.length === 1 ? 'Contact' : 'Contacts'}`}
+        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        showBell
+      />
       <FlatList
         data={contacts}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
-        ListHeaderComponent={
-          <View style={styles.topRow}>
-            <Text style={styles.countText}>{contacts.length} Emergency Contacts</Text>
-            <TouchableOpacity style={styles.addBtn} onPress={openAdd}>
-              <Ionicons name="add" size={18} color="#fff" />
-              <Text style={styles.addBtnText}>Add Contact</Text>
-            </TouchableOpacity>
-          </View>
-        }
         ListEmptyComponent={
           <EmptyState
             title="No emergency contacts yet"

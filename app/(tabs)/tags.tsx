@@ -16,6 +16,7 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import api, { WEB_BASE_URL, unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors, Radii } from '../../src/theme';
 import type { ChildProfile, SmartTag } from '../../src/types';
 
@@ -119,20 +120,17 @@ export default function TagsScreen() {
 
   return (
     <View style={styles.container}>
+      <ScreenHeader
+        title="Smart Tags"
+        subtitle={`${tags.length} ${tags.length === 1 ? 'Smart Tag' : 'Smart Tags'}`}
+        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        showBell
+      />
       <FlatList
         data={tags}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
-        ListHeaderComponent={
-          <View style={styles.topRow}>
-            <Text style={styles.countText}>{tags.length} Smart Tags</Text>
-            <TouchableOpacity style={styles.addBtn} onPress={openAdd}>
-              <Ionicons name="add" size={18} color="#fff" />
-              <Text style={styles.addBtnText}>Add Tag</Text>
-            </TouchableOpacity>
-          </View>
-        }
         ListEmptyComponent={
           <EmptyState
             title="No smart tags yet"

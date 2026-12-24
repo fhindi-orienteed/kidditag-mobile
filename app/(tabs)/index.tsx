@@ -106,7 +106,7 @@ export default function OverviewScreen() {
           <View style={styles.heroTopRow}>
             <TouchableOpacity
               activeOpacity={0.85}
-              onPress={() => router.push('/(tabs)/profile')}
+              onPress={() => router.push('/settings/profile')}
               style={styles.profileRow}
             >
               <View style={styles.avatarRing}>
