@@ -114,21 +114,10 @@ export default function OnboardingScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
 
-      {/* Top Bar: Logo + Language Switcher + Skip */}
+      {/* Top Bar: Logo + Language Switcher */}
       <View style={[styles.topBar, isRtl && styles.rowReverse]}>
         <Image source={require('../assets/logo.png')} style={styles.logo} resizeMode="contain" />
-        <View style={[styles.topRight, isRtl && styles.rowReverse]}>
-          <LanguageSwitcher />
-          {!isLastSlide ? (
-            <TouchableOpacity
-              onPress={() => finishOnboarding('/(auth)/login')}
-              style={styles.skipBtn}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.skipText}>{t('skip')}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <LanguageSwitcher />
       </View>
 
       {/* 3 Swipeable Slides */}
@@ -209,15 +198,15 @@ export default function OnboardingScreen() {
         />
 
         {isLastSlide ? (
+          <View style={styles.secondarySpacer} />
+        ) : (
           <TouchableOpacity
-            onPress={() => finishOnboarding('/(auth)/register')}
+            onPress={() => finishOnboarding('/(auth)/login')}
             style={styles.secondaryAction}
             activeOpacity={0.75}
           >
-            <Text style={styles.secondaryText}>{t('createAccount')}</Text>
+            <Text style={styles.skipText}>{t('skip')}</Text>
           </TouchableOpacity>
-        ) : (
-          <View style={styles.secondarySpacer} />
         )}
       </View>
     </SafeAreaView>

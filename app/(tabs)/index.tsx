@@ -181,45 +181,61 @@ export default function OverviewScreen() {
         <View style={styles.body}>
           {/* Stats Grid */}
           <View style={styles.grid}>
-            <TouchableOpacity style={styles.statTouch} onPress={() => router.push('/(tabs)/children')}>
-              <Card style={styles.statCard}>
-                <View style={[styles.statIcon, { backgroundColor: Colors.primarySoft }]}>
-                  <Ionicons name="people" size={20} color={Colors.primary} />
+            {[
+              {
+                key: 'children',
+                label: 'Children',
+                value: counts.children,
+                icon: 'people' as const,
+                bg: Colors.primary,
+                route: '/(tabs)/children' as const,
+              },
+              {
+                key: 'tags',
+                label: 'Smart Tags',
+                value: counts.tags,
+                icon: 'qr-code' as const,
+                bg: Colors.green,
+                route: '/(tabs)/tags' as const,
+              },
+              {
+                key: 'contacts',
+                label: 'Contacts',
+                value: counts.contacts,
+                icon: 'call' as const,
+                bg: '#2563eb',
+                route: '/(tabs)/contacts' as const,
+              },
+              {
+                key: 'alerts',
+                label: 'Unread Alerts',
+                value: counts.unread,
+                icon: 'notifications' as const,
+                bg: '#e11d48',
+                route: '/notifications' as const,
+              },
+            ].map((stat) => (
+              <TouchableOpacity
+                key={stat.key}
+                activeOpacity={0.86}
+                style={styles.statTouch}
+                onPress={() => router.push(stat.route)}
+              >
+                <View style={[styles.statCard, { backgroundColor: stat.bg, shadowColor: stat.bg }]}>
+                  <View style={styles.statBubbleLarge} />
+                  <View style={styles.statBubbleSmall} />
+                  <View style={styles.statIcon}>
+                    <Ionicons name={stat.icon} size={20} color="#ffffff" />
+                  </View>
+                  <View style={styles.statTextWrap}>
+                    <Text style={styles.statNumber}>{stat.value}</Text>
+                    <Text style={styles.statLabel} numberOfLines={1}>
+                      {stat.label}
+                    </Text>
+                  </View>
                 </View>
-                <Text style={styles.statNumber}>{counts.children}</Text>
-                <Text style={styles.statLabel}>Children</Text>
-              </Card>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.statTouch} onPress={() => router.push('/(tabs)/tags')}>
-              <Card style={styles.statCard}>
-                <View style={[styles.statIcon, { backgroundColor: Colors.greenSoft }]}>
-                  <Ionicons name="qr-code" size={20} color={Colors.green} />
-                </View>
-                <Text style={styles.statNumber}>{counts.tags}</Text>
-                <Text style={styles.statLabel}>Smart Tags</Text>
-              </Card>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.statTouch} onPress={() => router.push('/(tabs)/contacts')}>
-              <Card style={styles.statCard}>
-                <View style={[styles.statIcon, { backgroundColor: Colors.blueSoft }]}>
-                  <Ionicons name="call" size={20} color={Colors.blue} />
-                </View>
-                <Text style={styles.statNumber}>{counts.contacts}</Text>
-                <Text style={styles.statLabel}>Contacts</Text>
-              </Card>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.statTouch} onPress={() => router.push('/notifications')}>
-              <Card style={styles.statCard}>
-                <View style={[styles.statIcon, { backgroundColor: Colors.dangerSoft }]}>
-                  <Ionicons name="notifications" size={20} color={Colors.danger} />
-                </View>
-                <Text style={styles.statNumber}>{counts.unread}</Text>
-                <Text style={styles.statLabel}>Unread Alerts</Text>
-              </Card>
-            </TouchableOpacity>
+              </TouchableOpacity>
+            ))}
           </View>
 
           {/* Recent Notifications */}
@@ -280,7 +296,7 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: Colors.primary,
     paddingHorizontal: 20,
-    paddingBottom: 36,
+    paddingBottom: 24,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     overflow: 'hidden',
@@ -420,21 +436,65 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 16,
-    marginTop: -20,
+    paddingTop: 18,
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 22 },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
+    marginBottom: 24,
+  },
   statTouch: { width: '48.2%' },
-  statCard: { padding: 14, alignItems: 'center' },
+  statCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    paddingVertical: 13,
+    paddingHorizontal: 13,
+    borderRadius: Radii.lg,
+    overflow: 'hidden',
+    position: 'relative',
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  statBubbleLarge: {
+    position: 'absolute',
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    top: -22,
+    right: -18,
+  },
+  statBubbleSmall: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    bottom: -14,
+    left: -12,
+  },
   statIcon: {
     width: 38,
     height: 38,
-    borderRadius: Radii.md,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
+    flexShrink: 0,
   },
-  statNumber: { fontSize: 24, fontWeight: '800', color: Colors.text, textAlign: 'center' },
-  statLabel: { fontSize: 12, color: Colors.textMuted, fontWeight: '600', marginTop: 2, textAlign: 'center' },
+  statTextWrap: {
+    flex: 1,
+    minWidth: 0,
+  },
+  statNumber: { fontSize: 21, fontWeight: '800', color: '#ffffff', lineHeight: 24 },
+  statLabel: { fontSize: 12, color: 'rgba(255, 255, 255, 0.9)', fontWeight: '600', marginTop: 1 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
