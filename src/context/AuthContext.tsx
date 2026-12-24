@@ -107,7 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (identifier: string, password: string): Promise<LoginResult> => {
     const res = await api.post('/auth/login', {
-      email: identifier.trim(),
+      userName: identifier.trim(),
       password,
     });
     const payload = unwrapData<any>(res);
@@ -152,10 +152,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string;
     password: string;
   }) => {
+    const fullName = `${payload.firstName.trim()} ${payload.lastName.trim()}`.trim();
     const res = await api.post('/auth/register', {
+      userName: fullName,
       firstName: payload.firstName.trim(),
       lastName: payload.lastName.trim(),
-      name: `${payload.firstName.trim()} ${payload.lastName.trim()}`.trim(),
+      name: fullName,
       email: payload.email.trim().toLowerCase(),
       password: payload.password,
     });
