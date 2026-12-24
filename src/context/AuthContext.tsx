@@ -24,6 +24,7 @@ interface AuthContextValue {
   pushToken: string | null;
   pushStatus: string;
   login: (identifier: string, password: string) => Promise<LoginResult>;
+  loginWithGoogle: (idToken: string) => Promise<LoginResult>;
   verify2FA: (tempToken: string, code: string) => Promise<void>;
   register: (payload: {
     firstName: string;
@@ -120,6 +121,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return {};
   };
 
+  const loginWithGoogle = async (idToken: string): Promise<LoginResult> => {
+    const res = await api.post('/auth/google', { idToken });
+    const payload = unwrapData<any>(res);
+    if (payload?.requires2FA && payload?.tempToken) {
+      return { requires2FA: true, tempToken: payload.tempToken };
+    }
+    if (!payload?.token) {
+      throw new Error('Invalid Google login response from server');
+    }
+    await completeSession(payload.token, payload.user);
+    return {};
+  };
+
   const verify2FA = async (tempToken: string, code: string) => {
     const res = await api.post('/auth/2fa/verify-login', {
       tempToken,
@@ -182,6 +196,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         pushToken,
         pushStatus,
         login,
+        loginWithGoogle,
         verify2FA,
         register,
         refreshUser,

@@ -1,0 +1,151 @@
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
+import { Colors, Radii } from '../theme';
+
+WebBrowser.maybeCompleteAuthSession();
+
+interface GoogleSignInButtonProps {
+  label?: string;
+  onError?: (message: string) => void;
+  onRequires2FA?: (tempToken: string) => void;
+}
+
+export function GoogleSignInButton({
+  label = 'Continue with Google',
+  onError,
+  onRequires2FA,
+}: GoogleSignInButtonProps) {
+  const { loginWithGoogle } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || webClientId;
+  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || webClientId;
+
+  const isConfigured = Boolean(
+    Platform.OS === 'ios'
+      ? iosClientId
+      : Platform.OS === 'android'
+        ? androidClientId
+        : webClientId
+  );
+
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    clientId: webClientId,
+    webClientId,
+    iosClientId,
+    androidClientId,
+  });
+
+  useEffect(() => {
+    if (!response) return;
+
+    if (response.type === 'success') {
+      const idToken = response.params?.id_token || response.authentication?.idToken;
+      if (!idToken) {
+        onError?.('Google did not return an ID token. Please check your OAuth client configuration.');
+        return;
+      }
+
+      setSubmitting(true);
+      loginWithGoogle(idToken)
+        .then((res) => {
+          if (res.requires2FA && res.tempToken) {
+            onRequires2FA?.(res.tempToken);
+          }
+        })
+        .catch((err: any) => {
+          onError?.(err?.message || 'Google sign in failed.');
+        })
+        .finally(() => {
+          setSubmitting(false);
+        });
+    } else if (response.type === 'error') {
+      onError?.(response.error?.message || 'Google sign in was interrupted.');
+    }
+  }, [response, loginWithGoogle, onError, onRequires2FA]);
+
+  const handlePress = async () => {
+    if (!isConfigured) {
+      onError?.(
+        'Google Sign-In is not configured yet. Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID (and iOS/Android Client IDs) in .env.'
+      );
+      return;
+    }
+    onError?.('');
+    try {
+      await promptAsync();
+    } catch (err: any) {
+      onError?.(err?.message || 'Could not open Google Sign-In.');
+    }
+  };
+
+  return (
+    <View>
+      <View style={styles.dividerRow}>
+        <View style={styles.dividerLine} />
+        <Text style={styles.dividerText}>or</Text>
+        <View style={styles.dividerLine} />
+      </View>
+
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={handlePress}
+        disabled={submitting || (isConfigured && !request)}
+        style={[
+          styles.googleBtn,
+          (submitting || (isConfigured && !request)) && { opacity: 0.65 },
+        ]}
+      >
+        {submitting ? (
+          <ActivityIndicator size="small" color={Colors.text} />
+        ) : (
+          <>
+            <Ionicons name="logo-google" size={18} color="#EA4335" />
+            <Text style={styles.googleBtnText}>{label}</Text>
+          </>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginVertical: 16,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
+  },
+  dividerText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textLight,
+    textTransform: 'uppercase',
+  },
+  googleBtn: {
+    height: 48,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  googleBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+});

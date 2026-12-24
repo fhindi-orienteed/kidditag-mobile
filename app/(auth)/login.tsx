@@ -13,6 +13,7 @@ import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { GoogleSignInButton } from '../../src/components/GoogleSignInButton';
 import { Colors } from '../../src/theme';
 
 export default function LoginScreen() {
@@ -137,6 +138,12 @@ export default function LoginScreen() {
                 {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
 
                 <PrimaryButton title="Sign In" onPress={handleLogin} loading={loading} />
+
+                <GoogleSignInButton
+                  label="Continue with Google"
+                  onError={(msg) => setError(msg || null)}
+                  onRequires2FA={(token) => setTempToken(token)}
+                />
 
                 <View style={styles.footerRow}>
                   <Text style={styles.footerText}>Don't have an account? </Text>

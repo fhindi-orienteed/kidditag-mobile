@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { GoogleSignInButton } from '../../src/components/GoogleSignInButton';
 import { Colors } from '../../src/theme';
 
 export default function RegisterScreen() {
@@ -134,6 +135,11 @@ export default function RegisterScreen() {
                 {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
 
                 <PrimaryButton title="Create Account" onPress={handleRegister} loading={loading} />
+
+                <GoogleSignInButton
+                  label="Sign up with Google"
+                  onError={(msg) => setError(msg || null)}
+                />
 
                 <View style={styles.footerRow}>
                   <Text style={styles.footerText}>Already have an account? </Text>
