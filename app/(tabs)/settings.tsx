@@ -134,7 +134,7 @@ export default function SettingsScreen() {
           <TouchableOpacity
             activeOpacity={0.75}
             onPress={() => router.push('/notifications')}
-            style={styles.menuRow}
+            style={[styles.menuRow, styles.menuBorder]}
           >
             <View style={[styles.menuIcon, { backgroundColor: Colors.amberSoft }]}>
               <Ionicons name="mail-unread-outline" size={19} color={Colors.amber} />
@@ -142,6 +142,21 @@ export default function SettingsScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.menuTitle}>Notification History</Text>
               <Text style={styles.menuSub}>View tag scans & account alerts</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => router.push('/onboarding')}
+            style={styles.menuRow}
+          >
+            <View style={[styles.menuIcon, { backgroundColor: Colors.primarySoft }]}>
+              <Ionicons name="sparkles-outline" size={19} color={Colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.menuTitle}>App Walkthrough</Text>
+              <Text style={styles.menuSub}>View the 3-step onboarding intro</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
           </TouchableOpacity>

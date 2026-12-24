@@ -112,11 +112,11 @@ const styles = StyleSheet.create({
   },
   decorSmall: {
     position: 'absolute',
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    bottom: -35,
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: 'rgba(14, 167, 107, 0.22)',
+    bottom: -42,
     left: -20,
   },
   row: {

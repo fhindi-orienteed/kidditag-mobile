@@ -295,11 +295,11 @@ const styles = StyleSheet.create({
   },
   decorCircleSmall: {
     position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    bottom: -30,
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: 'rgba(14, 167, 107, 0.22)',
+    bottom: -40,
     left: -25,
   },
   heroTopRow: {
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#4ade80',
+    backgroundColor: Colors.green,
   },
   shieldText: {
     color: '#ffffff',

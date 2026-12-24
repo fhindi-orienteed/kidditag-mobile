@@ -1,29 +1,49 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
+import * as SecureStore from 'expo-secure-store';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { LanguageProvider } from '../src/context/LanguageContext';
+import { ONBOARDING_STORAGE_KEY } from './onboarding';
 import { Colors } from '../src/theme';
 
 function RootNavigator() {
   const { token, loading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const [onboardingChecked, setOnboardingChecked] = useState(false);
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
 
-  // Redirect between auth flow and authenticated tabs
   useEffect(() => {
-    if (loading) return;
-    const inAuthGroup = segments[0] === '(auth)';
+    (async () => {
+      try {
+        const seen = await SecureStore.getItemAsync(ONBOARDING_STORAGE_KEY);
+        setHasSeenOnboarding(seen === 'true');
+      } finally {
+        setOnboardingChecked(true);
+      }
+    })();
+  }, [segments]);
 
-    if (!token && !inAuthGroup) {
-      router.replace('/(auth)/login');
+  // Redirect between onboarding, auth flow, and authenticated tabs
+  useEffect(() => {
+    if (loading || !onboardingChecked) return;
+    const inAuthGroup = segments[0] === '(auth)';
+    const inOnboarding = segments[0] === 'onboarding';
+
+    if (!token) {
+      if (!hasSeenOnboarding && !inOnboarding) {
+        router.replace('/onboarding');
+      } else if (hasSeenOnboarding && !inAuthGroup && !inOnboarding) {
+        router.replace('/(auth)/login');
+      }
     } else if (token && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [token, loading, segments, router]);
+  }, [token, loading, onboardingChecked, hasSeenOnboarding, segments, router]);
 
   // Open Notifications screen when user taps a push notification
   useEffect(() => {
@@ -35,7 +55,7 @@ function RootNavigator() {
     return () => sub.remove();
   }, [token, router]);
 
-  if (loading) {
+  if (loading || !onboardingChecked) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg }}>
         <ActivityIndicator size="large" color={Colors.primary} />
@@ -50,6 +70,7 @@ function RootNavigator() {
         contentStyle: { backgroundColor: Colors.bg },
       }}
     >
+      <Stack.Screen name="onboarding" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen
