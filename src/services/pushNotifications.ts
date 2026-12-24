@@ -1,23 +1,27 @@
 import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import api from './api';
 
 // Configure foreground notification display behavior
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+    }),
+  });
+} catch {
+  // Safe fallback in unsupported environments
+}
 
 export interface PushRegistrationResult {
   token: string | null;
-  status: 'granted' | 'denied' | 'simulator' | 'error';
+  status: 'granted' | 'denied' | 'simulator' | 'expo-go' | 'error';
   error?: string;
 }
 
@@ -26,13 +30,17 @@ export interface PushRegistrationResult {
  * and registers it with kidditag-api (`POST /api/notifications/push-token`).
  */
 export async function registerForPushNotificationsAsync(): Promise<PushRegistrationResult> {
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('kidditag-alerts', {
-      name: 'KiddieTag Safety Alerts',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#5832e5',
-    });
+  // Remote push notifications are unavailable inside Expo Go on Android since SDK 53+
+  const isExpoGo =
+    Constants.executionEnvironment === ExecutionEnvironment.StoreClient ||
+    Constants.appOwnership === 'expo';
+
+  if (Platform.OS === 'android' && isExpoGo) {
+    return {
+      token: null,
+      status: 'expo-go',
+      error: 'Remote push notifications on Android require an Expo development or production build (not Expo Go).',
+    };
   }
 
   if (!Device.isDevice) {
@@ -44,6 +52,15 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
   }
 
   try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('kidditag-alerts', {
+        name: 'KiddieTag Safety Alerts',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#5832e5',
+      });
+    }
+
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
