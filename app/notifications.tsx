@@ -105,7 +105,7 @@ export default function NotificationsScreen() {
                 <Text style={styles.markAllText}>Mark all read</Text>
               </TouchableOpacity>
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <EmptyState
