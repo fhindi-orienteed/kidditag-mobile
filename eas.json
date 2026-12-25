@@ -9,16 +9,37 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kidditag.app/api",
+        "EXPO_PUBLIC_WEB_URL": "https://www.kidditag.app",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "396330148372-h138lsfqg7uefkum922vl4nf1ikghpc7.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "396330148372-2du8hm25anq4pvjrvls1oa8o5ocv7t06.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "396330148372-511m0neg2pkotij3ido876j0adv0kfl0.apps.googleusercontent.com"
       }
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kidditag.app/api",
+        "EXPO_PUBLIC_WEB_URL": "https://www.kidditag.app",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "396330148372-h138lsfqg7uefkum922vl4nf1ikghpc7.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "396330148372-2du8hm25anq4pvjrvls1oa8o5ocv7t06.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "396330148372-511m0neg2pkotij3ido876j0adv0kfl0.apps.googleusercontent.com"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.kidditag.app/api",
+        "EXPO_PUBLIC_WEB_URL": "https://www.kidditag.app",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "396330148372-h138lsfqg7uefkum922vl4nf1ikghpc7.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "396330148372-2du8hm25anq4pvjrvls1oa8o5ocv7t06.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "396330148372-511m0neg2pkotij3ido876j0adv0kfl0.apps.googleusercontent.com"
+      }
     }
   },
   "submit": {

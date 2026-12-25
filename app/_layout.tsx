@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
@@ -11,11 +11,68 @@ import { ONBOARDING_STORAGE_KEY } from './onboarding';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { Colors } from '../src/theme';
 
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || 'Unexpected error occurred.' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: Colors.bg,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+          }}
+        >
+          <Text style={{ fontSize: 18, fontWeight: '800', color: Colors.text, marginBottom: 8 }}>
+            Something went wrong
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              color: Colors.textMuted,
+              textAlign: 'center',
+              marginBottom: 18,
+            }}
+          >
+            {this.state.message}
+          </Text>
+          <TouchableOpacity
+            onPress={() => this.setState({ hasError: false, message: '' })}
+            style={{
+              backgroundColor: Colors.primary,
+              paddingHorizontal: 20,
+              paddingVertical: 12,
+              borderRadius: 12,
+            }}
+          >
+            <Text style={{ color: '#ffffff', fontWeight: '700' }}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function RootNavigator() {
   const { token, loading } = useAuth();
   const { isRtl } = useLanguage();
   const segments = useSegments();
   const router = useRouter();
+  const rootNavState = useRootNavigationState();
   const [onboardingChecked, setOnboardingChecked] = useState(false);
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
 
@@ -24,17 +81,30 @@ function RootNavigator() {
       try {
         const seen = await SecureStore.getItemAsync(ONBOARDING_STORAGE_KEY);
         setHasSeenOnboarding(seen === 'true');
+      } catch {
+        setHasSeenOnboarding(false);
       } finally {
         setOnboardingChecked(true);
       }
     })();
   }, [segments]);
 
+  const navReady = Boolean(rootNavState?.key);
+  const appReady = !loading && onboardingChecked && navReady;
+
   // Redirect between onboarding, auth flow, and authenticated tabs
   useEffect(() => {
-    if (loading || !onboardingChecked) return;
-    const inAuthGroup = segments[0] === '(auth)';
-    const inOnboarding = segments[0] === 'onboarding';
+    if (!appReady) return;
+    const firstSegment = segments[0];
+    const inAuthGroup = firstSegment === '(auth)';
+    const inOnboarding = firstSegment === 'onboarding';
+    const inTabs = firstSegment === '(tabs)';
+    const inAllowedAuthedScreen =
+      inTabs ||
+      firstSegment === 'notifications' ||
+      firstSegment === 'children' ||
+      firstSegment === 'settings' ||
+      inOnboarding;
 
     if (!token) {
       if (!hasSeenOnboarding && !inOnboarding) {
@@ -42,63 +112,43 @@ function RootNavigator() {
       } else if (hasSeenOnboarding && !inAuthGroup && !inOnboarding) {
         router.replace('/(auth)/login');
       }
-    } else if (token && inAuthGroup) {
+    } else if (!inAllowedAuthedScreen) {
       router.replace('/(tabs)');
     }
-  }, [token, loading, onboardingChecked, hasSeenOnboarding, segments, router]);
+  }, [token, appReady, hasSeenOnboarding, segments, router]);
 
   // Open Notifications screen when user taps a push notification
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener(() => {
-      if (token) {
-        router.push('/notifications');
-      }
-    });
-    return () => sub.remove();
-  }, [token, router]);
-
-  const appReady = !loading && onboardingChecked;
+    let sub: Notifications.EventSubscription | undefined;
+    try {
+      sub = Notifications.addNotificationResponseReceivedListener(() => {
+        if (token && navReady) {
+          router.push('/notifications');
+        }
+      });
+    } catch {
+      // Safe fallback in unsupported environments
+    }
+    return () => sub?.remove();
+  }, [token, navReady, router]);
 
   return (
     <View style={{ flex: 1, direction: isRtl ? 'rtl' : 'ltr' }}>
-      {appReady ? (
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: Colors.bg },
-          }}
-        >
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="children/[id]"
-            options={{
-              headerShown: false,
-            }}
-          />
-          <Stack.Screen
-            name="notifications"
-            options={{
-              headerShown: false,
-            }}
-          />
-          <Stack.Screen
-            name="settings/profile"
-            options={{
-              headerShown: false,
-            }}
-          />
-          <Stack.Screen
-            name="settings/language"
-            options={{
-              headerShown: false,
-            }}
-          />
-        </Stack>
-      ) : (
-        <View style={{ flex: 1, backgroundColor: Colors.bg }} />
-      )}
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: Colors.bg },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="children/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/profile" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/language" options={{ headerShown: false }} />
+      </Stack>
       <AnimatedSplash ready={appReady} />
     </View>
   );
@@ -106,13 +156,15 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <LanguageProvider>
-        <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </AuthProvider>
-      </LanguageProvider>
-    </SafeAreaProvider>
+    <AppErrorBoundary>
+      <SafeAreaProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </AuthProvider>
+        </LanguageProvider>
+      </SafeAreaProvider>
+    </AppErrorBoundary>
   );
 }
