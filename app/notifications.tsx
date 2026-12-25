@@ -103,8 +103,8 @@ export default function NotificationsScreen() {
           unreadCount > 0
             ? {
                 icon: 'checkmark-done-outline',
-                label: t('readAll'),
                 onPress: handleMarkAllRead,
+                accessibilityLabel: t('readAll'),
               }
             : undefined
         }

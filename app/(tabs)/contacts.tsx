@@ -123,7 +123,7 @@ export default function ContactsScreen() {
       <ScreenHeader
         title={t('contactsTitle')}
         subtitle={`${contacts.length} ${contacts.length === 1 ? t('contactSingular') : t('contactsPlural')}`}
-        rightAction={{ icon: 'add', label: t('add'), onPress: openAdd }}
+        rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
       <FlatList

@@ -125,7 +125,7 @@ export default function TagsScreen() {
       <ScreenHeader
         title={t('smartTagsTitle')}
         subtitle={`${tags.length} ${tags.length === 1 ? t('smartTagSingular') : t('smartTagsPlural')}`}
-        rightAction={{ icon: 'add', label: t('add'), onPress: openAdd }}
+        rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
       <FlatList
