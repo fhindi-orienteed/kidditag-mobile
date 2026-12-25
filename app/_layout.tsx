@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
-import { LanguageProvider } from '../src/context/LanguageContext';
+import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import { ONBOARDING_STORAGE_KEY } from './onboarding';
+import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { Colors } from '../src/theme';
 
 function RootNavigator() {
   const { token, loading } = useAuth();
+  const { isRtl } = useLanguage();
   const segments = useSegments();
   const router = useRouter();
   const [onboardingChecked, setOnboardingChecked] = useState(false);
@@ -55,37 +57,50 @@ function RootNavigator() {
     return () => sub.remove();
   }, [token, router]);
 
-  if (loading || !onboardingChecked) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.bg }}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-      </View>
-    );
-  }
+  const appReady = !loading && onboardingChecked;
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        contentStyle: { backgroundColor: Colors.bg },
-      }}
-    >
-      <Stack.Screen name="onboarding" />
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen
-        name="notifications"
-        options={{
-          headerShown: false,
-        }}
-      />
-      <Stack.Screen
-        name="settings/profile"
-        options={{
-          headerShown: false,
-        }}
-      />
-    </Stack>
+    <View style={{ flex: 1, direction: isRtl ? 'rtl' : 'ltr' }}>
+      {appReady ? (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: Colors.bg },
+          }}
+        >
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="children/[id]"
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="notifications"
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="settings/profile"
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="settings/language"
+            options={{
+              headerShown: false,
+            }}
+          />
+        </Stack>
+      ) : (
+        <View style={{ flex: 1, backgroundColor: Colors.bg }} />
+      )}
+      <AnimatedSplash ready={appReady} />
+    </View>
   );
 }
 

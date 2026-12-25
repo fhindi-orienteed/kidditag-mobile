@@ -13,19 +13,18 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { Badge, Card, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
 import { Colors, Radii } from '../../src/theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { user, pushStatus, enablePushNotifications, logout } = useAuth();
-  const { currentOption } = useLanguage();
+  const { currentOption, t } = useLanguage();
 
   const displayName =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
     user?.name ||
     user?.email ||
-    'Caregiver';
+    t('caregiver');
 
   const initials =
     displayName
@@ -41,17 +40,17 @@ export default function SettingsScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: () => logout() },
+    Alert.alert(t('signOut'), t('signOutConfirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('signOut'), style: 'destructive', onPress: () => logout() },
     ]);
   };
 
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Settings"
-        subtitle="Manage your account & app preferences"
+        title={t('settingsTitle')}
+        subtitle={t('settingsSubtitle')}
         showBell
       />
 
@@ -81,7 +80,7 @@ export default function SettingsScreen() {
         </TouchableOpacity>
 
         {/* Account Section */}
-        <Text style={styles.sectionLabel}>Account</Text>
+        <Text style={styles.sectionLabel}>{t('sectionAccount')}</Text>
         <Card style={styles.menuCard}>
           <TouchableOpacity
             activeOpacity={0.75}
@@ -92,26 +91,30 @@ export default function SettingsScreen() {
               <Ionicons name="person-outline" size={19} color={Colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.menuTitle}>Profile</Text>
-              <Text style={styles.menuSub}>Name, phone, mobile & address</Text>
+              <Text style={styles.menuTitle}>{t('profileTitle')}</Text>
+              <Text style={styles.menuSub}>{t('profileSub')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
           </TouchableOpacity>
 
-          <View style={styles.menuRow}>
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => router.push('/settings/language')}
+            style={styles.menuRow}
+          >
             <View style={[styles.menuIcon, { backgroundColor: Colors.blueSoft }]}>
               <Ionicons name="globe-outline" size={19} color={Colors.blue} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.menuTitle}>Language</Text>
+              <Text style={styles.menuTitle}>{t('languageTitle')}</Text>
               <Text style={styles.menuSub}>{currentOption.label}</Text>
             </View>
-            <LanguageSwitcher />
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+          </TouchableOpacity>
         </Card>
 
         {/* Notifications Section */}
-        <Text style={styles.sectionLabel}>Alerts & Notifications</Text>
+        <Text style={styles.sectionLabel}>{t('sectionAlerts')}</Text>
         <Card style={styles.menuCard}>
           <TouchableOpacity
             activeOpacity={0.75}
@@ -122,11 +125,11 @@ export default function SettingsScreen() {
               <Ionicons name="notifications-outline" size={19} color={Colors.green} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.menuTitle}>Push Notifications</Text>
-              <Text style={styles.menuSub}>Tap to enable or refresh device alerts</Text>
+              <Text style={styles.menuTitle}>{t('pushNotificationsTitle')}</Text>
+              <Text style={styles.menuSub}>{t('pushNotificationsSub')}</Text>
             </View>
             <Badge
-              label={pushStatus === 'granted' ? 'Enabled' : pushStatus}
+              label={pushStatus === 'granted' ? t('enabled') : pushStatus}
               tone={pushStatus === 'granted' ? 'green' : 'amber'}
             />
           </TouchableOpacity>
@@ -140,8 +143,8 @@ export default function SettingsScreen() {
               <Ionicons name="mail-unread-outline" size={19} color={Colors.amber} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.menuTitle}>Notification History</Text>
-              <Text style={styles.menuSub}>View tag scans & account alerts</Text>
+              <Text style={styles.menuTitle}>{t('notificationHistoryTitle')}</Text>
+              <Text style={styles.menuSub}>{t('notificationHistorySub')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
           </TouchableOpacity>
@@ -155,8 +158,8 @@ export default function SettingsScreen() {
               <Ionicons name="sparkles-outline" size={19} color={Colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.menuTitle}>App Walkthrough</Text>
-              <Text style={styles.menuSub}>View the 3-step onboarding intro</Text>
+              <Text style={styles.menuTitle}>{t('appWalkthroughTitle')}</Text>
+              <Text style={styles.menuSub}>{t('appWalkthroughSub')}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
           </TouchableOpacity>
@@ -164,7 +167,7 @@ export default function SettingsScreen() {
 
         {/* Sign Out */}
         <PrimaryButton
-          title="Sign Out"
+          title={t('signOut')}
           variant="danger"
           onPress={handleLogout}
           style={{ marginTop: 8 }}

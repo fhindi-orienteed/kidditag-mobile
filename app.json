@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "KiddieTag",
+    "name": "KiddiTag",
     "slug": "kidditag-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,9 +9,9 @@
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/icon.png",
+      "image": "./assets/logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#faf9fe"
     },
     "ios": {
       "supportsTablet": true,

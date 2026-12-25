@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
+import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState } from '../../src/components/UI';
 import { Colors, Radii } from '../../src/theme';
@@ -19,6 +20,7 @@ import type { AccountNotification, ChildProfile, EmergencyContact, SmartTag } fr
 
 export default function OverviewScreen() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
@@ -73,7 +75,7 @@ export default function OverviewScreen() {
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
     user?.name ||
     user?.email ||
-    'Caregiver';
+    t('caregiver');
 
   const initials = displayName
     .split(/\s+/)
@@ -113,7 +115,7 @@ export default function OverviewScreen() {
                 <Text style={styles.avatarText}>{initials}</Text>
               </View>
               <View>
-                <Text style={styles.greetingSub}>Welcome back</Text>
+                <Text style={styles.greetingSub}>{t('welcomeBack')}</Text>
                 <Text style={styles.greetingName} numberOfLines={1}>
                   {displayName}
                 </Text>
@@ -142,7 +144,7 @@ export default function OverviewScreen() {
             <View style={styles.shieldDot} />
             <Ionicons name="shield-checkmark" size={14} color="#86efac" />
             <Text style={styles.shieldText}>
-              KiddieTag Safety Shield Active · {counts.tags} {counts.tags === 1 ? 'Tag' : 'Tags'} Protected
+              {t('safetyShieldActive')}
             </Text>
           </View>
 
@@ -154,7 +156,7 @@ export default function OverviewScreen() {
               style={styles.quickBtn}
             >
               <Ionicons name="person-add-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>Children</Text>
+              <Text style={styles.quickBtnText}>{t('tabChildren')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -163,7 +165,7 @@ export default function OverviewScreen() {
               style={styles.quickBtn}
             >
               <Ionicons name="qr-code-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>Smart Tags</Text>
+              <Text style={styles.quickBtnText}>{t('tabTags')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -172,7 +174,7 @@ export default function OverviewScreen() {
               style={styles.quickBtn}
             >
               <Ionicons name="call-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>Contacts</Text>
+              <Text style={styles.quickBtnText}>{t('tabContacts')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -184,7 +186,7 @@ export default function OverviewScreen() {
             {[
               {
                 key: 'children',
-                label: 'Children',
+                label: t('tabChildren'),
                 value: counts.children,
                 icon: 'people' as const,
                 bg: Colors.primary,
@@ -192,7 +194,7 @@ export default function OverviewScreen() {
               },
               {
                 key: 'tags',
-                label: 'Smart Tags',
+                label: t('tabTags'),
                 value: counts.tags,
                 icon: 'qr-code' as const,
                 bg: Colors.green,
@@ -200,7 +202,7 @@ export default function OverviewScreen() {
               },
               {
                 key: 'contacts',
-                label: 'Contacts',
+                label: t('tabContacts'),
                 value: counts.contacts,
                 icon: 'call' as const,
                 bg: '#2563eb',
@@ -208,7 +210,7 @@ export default function OverviewScreen() {
               },
               {
                 key: 'alerts',
-                label: 'Unread Alerts',
+                label: t('unreadAlerts'),
                 value: counts.unread,
                 icon: 'notifications' as const,
                 bg: '#e11d48',
@@ -240,17 +242,17 @@ export default function OverviewScreen() {
 
           {/* Recent Notifications */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
+            <Text style={styles.sectionTitle}>{t('recentActivity')}</Text>
             <TouchableOpacity onPress={() => router.push('/notifications')}>
-              <Text style={styles.seeAll}>View All</Text>
+              <Text style={styles.seeAll}>{t('viewAll')}</Text>
             </TouchableOpacity>
           </View>
 
           {recentNotifications.length === 0 ? (
             <EmptyState
               icon="notifications-off-outline"
-              title="No notifications yet"
-              description="Tag scan alerts, account updates, and billing activity will appear here."
+              title={t('noNotificationsTitle')}
+              description={t('noNotificationsDesc')}
             />
           ) : (
             <Card>
@@ -269,7 +271,7 @@ export default function OverviewScreen() {
                         {item.title}
                       </Text>
                       <Badge
-                        label={item.isRead ? 'Read' : 'Unread'}
+                        label={item.isRead ? t('read') : t('unread')}
                         tone={item.isRead ? 'slate' : 'purple'}
                       />
                     </View>

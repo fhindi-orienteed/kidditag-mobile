@@ -22,7 +22,28 @@ export interface ChildContactLink {
   contactId?: number;
   name: string;
   phoneNumber?: string;
+  mobileNumber?: string | null;
+  email?: string | null;
   relationship?: string | null;
+}
+
+export interface TagScanRecord {
+  id: number;
+  tagCode?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationName?: string | null;
+  accuracy?: number | null;
+  createdAt: string;
+}
+
+export interface ChildTagSummary {
+  id: number;
+  tagCode: string;
+  isActive: boolean;
+  technologies?: string[];
+  scansCount?: number;
+  lastScan?: TagScanRecord | null;
 }
 
 export interface ChildProfile {
@@ -33,11 +54,14 @@ export interface ChildProfile {
   dateOfBirth: string;
   gender?: string | null;
   bloodType?: string | null;
+  languages?: string | null;
+  allergySeverity?: string | null;
   allergies?: string | null;
+  conditions?: string | null;
   medicalInfo?: string | null;
   emergencyInstructions?: string | null;
   photoUrl?: string | null;
-  tags?: Array<{ id: number; tagCode: string; isActive: boolean }>;
+  tags?: ChildTagSummary[];
   contacts?: ChildContactLink[];
 }
 

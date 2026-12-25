@@ -10,19 +10,21 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { Badge, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors, Radii } from '../../src/theme';
 import type { ChildProfile } from '../../src/types';
 
 export default function ChildrenScreen() {
+  const { t, isRtl } = useLanguage();
+  const router = useRouter();
   const [children, setChildren] = useState<ChildProfile[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
-  const [editing, setEditing] = useState<ChildProfile | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [firstName, setFirstName] = useState('');
@@ -55,7 +57,6 @@ export default function ChildrenScreen() {
   };
 
   const openAdd = () => {
-    setEditing(null);
     setFirstName('');
     setLastName('');
     setDateOfBirth('');
@@ -65,26 +66,14 @@ export default function ChildrenScreen() {
     setModalVisible(true);
   };
 
-  const openEdit = (child: ChildProfile) => {
-    const parts = (child.name || '').trim().split(/\s+/);
-    setEditing(child);
-    setFirstName(child.firstName || parts[0] || '');
-    setLastName(child.lastName || parts.slice(1).join(' ') || '');
-    setDateOfBirth(child.dateOfBirth ? child.dateOfBirth.slice(0, 10) : '');
-    setGender(child.gender?.toLowerCase() === 'female' ? 'Female' : 'Male');
-    setAllergies(child.allergies || '');
-    setMedicalInfo(child.medicalInfo || '');
-    setModalVisible(true);
-  };
-
-  const handleSave = async () => {
+  const handleCreate = async () => {
     if (!firstName.trim() || !dateOfBirth.trim()) {
-      Alert.alert('Missing Information', 'First name and date of birth (YYYY-MM-DD) are required.');
+      Alert.alert(t('error'), `${t('firstName')} & ${t('dob')} (YYYY-MM-DD)`);
       return;
     }
     setSaving(true);
     try {
-      const payload = {
+      await api.post('/children', {
         firstName: firstName.trim(),
         lastName: lastName.trim() || undefined,
         name: `${firstName.trim()} ${lastName.trim()}`.trim(),
@@ -92,126 +81,102 @@ export default function ChildrenScreen() {
         gender,
         allergies: allergies.trim() || undefined,
         medicalInfo: medicalInfo.trim() || undefined,
-      };
-      if (editing) {
-        await api.put(`/children/${editing.id}`, payload);
-      } else {
-        await api.post('/children', payload);
-      }
+      });
       setModalVisible(false);
       await loadChildren();
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Could not save child profile.');
+      Alert.alert(t('error'), err.message || 'Could not create child profile.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = (child: ChildProfile) => {
-    Alert.alert(
-      'Delete Child Profile',
-      `Are you sure you want to delete ${child.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await api.delete(`/children/${child.id}`);
-              await loadChildren();
-            } catch (err: any) {
-              Alert.alert('Error', err.message || 'Failed to delete child profile.');
-            }
-          },
-        },
-      ]
-    );
-  };
-
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Children"
-        subtitle={`${children.length} ${children.length === 1 ? 'Child Profile' : 'Child Profiles'}`}
-        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        title={t('childrenTitle')}
+        subtitle={`${children.length} ${children.length === 1 ? t('childProfileSingular') : t('childProfilesPlural')}`}
+        rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
       <FlatList
         data={children}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+        }
         ListEmptyComponent={
           <EmptyState
-            title="No children profiles yet"
-            description="Create your first child profile to link smart QR safety tags and emergency contacts."
-            actionLabel="Add Child Profile"
+            title={t('noChildrenTitle')}
+            description={t('noChildrenDesc')}
+            actionLabel={t('addChildProfile')}
             onAction={openAdd}
           />
         }
-        renderItem={({ item }) => (
-          <Card style={styles.card}>
-            <View style={styles.cardHeader}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {(item.name || 'C').slice(0, 2).toUpperCase()}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.meta}>
-                  DOB: {item.dateOfBirth ? item.dateOfBirth.slice(0, 10) : '—'}
-                  {item.gender ? ` • ${item.gender}` : ''}
-                </Text>
-              </View>
-              <View style={styles.actions}>
-                <TouchableOpacity onPress={() => openEdit(item)} style={styles.iconBtn}>
-                  <Ionicons name="create-outline" size={19} color={Colors.primary} />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDelete(item)} style={styles.iconBtn}>
-                  <Ionicons name="trash-outline" size={19} color={Colors.danger} />
-                </TouchableOpacity>
+        renderItem={({ item, index }) => (
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => router.push(`/children/${item.id}`)}
+            style={[
+              styles.row,
+              index < children.length - 1 && styles.rowBorder,
+            ]}
+          >
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {(item.name || 'C').slice(0, 2).toUpperCase()}
+              </Text>
+            </View>
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{item.name}</Text>
+
+              <View style={styles.badges}>
+                <Badge label={`${item.tags?.length || 0} ${t('tagsLabel')}`} tone="purple" />
+                <Badge label={`${item.contacts?.length || 0} ${t('contactsLabel')}`} tone="green" />
+                {item.allergies ? <Badge label={t('allergiesListed')} tone="amber" /> : null}
               </View>
             </View>
 
-            <View style={styles.badges}>
-              <Badge label={`${item.tags?.length || 0} Tags`} tone="purple" />
-              <Badge label={`${item.contacts?.length || 0} Contacts`} tone="green" />
-              {item.allergies ? <Badge label="Allergies Listed" tone="amber" /> : null}
-            </View>
-
-            {item.allergies ? (
-              <Text style={styles.detailText}>Allergies: {item.allergies}</Text>
-            ) : null}
-            {item.medicalInfo ? (
-              <Text style={styles.detailText}>Medical: {item.medicalInfo}</Text>
-            ) : null}
-          </Card>
+            <Ionicons
+              name={isRtl ? 'chevron-back' : 'chevron-forward'}
+              size={20}
+              color={Colors.textLight}
+            />
+          </TouchableOpacity>
         )}
       />
 
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>
-              {editing ? 'Edit Child Profile' : 'Add Child Profile'}
-            </Text>
+            <Text style={styles.modalTitle}>{t('addChildProfile')}</Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
               <Ionicons name="close" size={24} color={Colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField label="First Name *" value={firstName} onChangeText={setFirstName} placeholder="e.g. Maya" />
-            <InputField label="Last Name" value={lastName} onChangeText={setLastName} placeholder="e.g. Sinclair" />
             <InputField
-              label="Date of Birth * (YYYY-MM-DD)"
+              label={`${t('firstName')} *`}
+              value={firstName}
+              onChangeText={setFirstName}
+              placeholder="e.g. Maya"
+            />
+            <InputField
+              label={t('lastName')}
+              value={lastName}
+              onChangeText={setLastName}
+              placeholder="e.g. Sinclair"
+            />
+            <InputField
+              label={t('dobInputLabel')}
               value={dateOfBirth}
               onChangeText={setDateOfBirth}
               placeholder="2019-05-14"
             />
 
-            <Text style={styles.genderLabel}>Gender</Text>
+            <Text style={styles.genderLabel}>{t('genderLabel')}</Text>
             <View style={styles.genderRow}>
               {(['Male', 'Female'] as const).map((g) => (
                 <TouchableOpacity
@@ -220,21 +185,21 @@ export default function ChildrenScreen() {
                   style={[styles.genderBtn, gender === g && styles.genderBtnActive]}
                 >
                   <Text style={[styles.genderText, gender === g && styles.genderTextActive]}>
-                    {g}
+                    {g === 'Male' ? t('male') : t('female')}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
             <InputField
-              label="Known Allergies"
+              label={t('knownAllergies')}
               value={allergies}
               onChangeText={setAllergies}
               multiline
               placeholder="e.g. Peanut allergy, dairy..."
             />
             <InputField
-              label="Medical Protocol & First Aid"
+              label={t('medicalProtocol')}
               value={medicalInfo}
               onChangeText={setMedicalInfo}
               multiline
@@ -242,8 +207,8 @@ export default function ChildrenScreen() {
             />
 
             <PrimaryButton
-              title={editing ? 'Save Changes' : 'Create Profile'}
-              onPress={handleSave}
+              title={t('createProfile')}
+              onPress={handleCreate}
               loading={saving}
               style={{ marginTop: 8 }}
             />
@@ -256,41 +221,32 @@ export default function ChildrenScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  list: { padding: 16, paddingBottom: 32 },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  countText: { fontSize: 14, fontWeight: '700', color: Colors.textMuted },
-  addBtn: {
+  list: { paddingTop: 6, paddingBottom: 32 },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: Radii.pill,
+    gap: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 15,
   },
-  addBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  card: { marginBottom: 12 },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderSubtle,
+  },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 52,
+    minHeight: 52,
+    alignSelf: 'stretch',
+    borderRadius: 14,
     backgroundColor: Colors.primarySoft,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontWeight: '800', color: Colors.primary, fontSize: 15 },
+  avatarText: { fontWeight: '800', color: Colors.primary, fontSize: 16 },
   name: { fontSize: 16, fontWeight: '800', color: Colors.text },
-  meta: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 4 },
-  iconBtn: { padding: 6 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  detailText: { fontSize: 12, color: Colors.textBody, marginTop: 8, lineHeight: 17 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   modalWrap: { flex: 1, backgroundColor: Colors.bg },
   modalHeader: {
     flexDirection: 'row',

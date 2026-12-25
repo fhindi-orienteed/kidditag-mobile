@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useLanguage } from '../context/LanguageContext';
 import { Colors, Radii } from '../theme';
 
 interface ScreenHeaderProps {
@@ -28,6 +29,7 @@ export function ScreenHeader({
 }: ScreenHeaderProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { isRtl } = useLanguage();
 
   return (
     <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 10 }]}>
@@ -44,16 +46,16 @@ export function ScreenHeader({
               style={styles.iconCircle}
               accessibilityLabel="Go back"
             >
-              <Ionicons name="arrow-back" size={20} color="#ffffff" />
+              <Ionicons name={isRtl ? 'arrow-forward' : 'arrow-back'} size={20} color="#ffffff" />
             </TouchableOpacity>
           ) : null}
 
           <View style={{ flex: 1 }}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={[styles.title, isRtl && styles.rtlText]} numberOfLines={1}>
               {title}
             </Text>
             {subtitle ? (
-              <Text style={styles.subtitle} numberOfLines={1}>
+              <Text style={[styles.subtitle, isRtl && styles.rtlText]} numberOfLines={1}>
                 {subtitle}
               </Text>
             ) : null}
@@ -146,6 +148,9 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.8)',
     fontWeight: '500',
     marginTop: 2,
+  },
+  rtlText: {
+    textAlign: 'right',
   },
   iconCircle: {
     width: 38,

@@ -2,10 +2,12 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../../src/context/LanguageContext';
 import { Colors } from '../../src/theme';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const bottomInset = Math.max(insets.bottom, 10);
 
   return (
@@ -30,7 +32,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Overview',
+          title: t('tabOverview'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="grid-outline" size={size} color={typeof color === 'string' ? color : Colors.textLight} />
           ),
@@ -39,7 +41,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="children"
         options={{
-          title: 'Children',
+          title: t('tabChildren'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" size={size} color={typeof color === 'string' ? color : Colors.textLight} />
           ),
@@ -48,7 +50,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="tags"
         options={{
-          title: 'Smart Tags',
+          title: t('tabTags'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="qr-code-outline" size={size} color={typeof color === 'string' ? color : Colors.textLight} />
           ),
@@ -57,7 +59,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="contacts"
         options={{
-          title: 'Contacts',
+          title: t('tabContacts'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="call-outline" size={size} color={typeof color === 'string' ? color : Colors.textLight} />
           ),
@@ -66,7 +68,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: t('tabSettings'),
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="settings-outline" size={size} color={typeof color === 'string' ? color : Colors.textLight} />
           ),

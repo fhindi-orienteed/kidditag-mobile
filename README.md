@@ -1,6 +1,6 @@
-# KiddieTag Mobile App (Expo)
+# KiddiTag Mobile App (Expo)
 
-Caregiver mobile companion app for **KiddieTag** built with Expo, React Native, TypeScript, and Expo Router.
+Caregiver mobile companion app for **KiddiTag** built with Expo, React Native, TypeScript, and Expo Router.
 
 ## Features
 - **Authentication**: Sign in (with 2FA OTP verification), register, forgot password, secure JWT storage (`expo-secure-store`).

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../src/context/LanguageContext';
 import api, { WEB_BASE_URL, unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -21,6 +22,7 @@ import { Colors, Radii } from '../../src/theme';
 import type { ChildProfile, SmartTag } from '../../src/types';
 
 export default function TagsScreen() {
+  const { t } = useLanguage();
   const [tags, setTags] = useState<SmartTag[]>([]);
   const [children, setChildren] = useState<ChildProfile[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -95,23 +97,23 @@ export default function TagsScreen() {
   const handleShareTag = async (tag: SmartTag) => {
     const url = `${WEB_BASE_URL}/scan/${tag.tagCode}`;
     await Share.share({
-      message: `KiddieTag Emergency Profile (${tag.tagCode}): ${url}`,
+      message: `KiddiTag Emergency Profile (${tag.tagCode}): ${url}`,
       url,
     });
   };
 
   const handleDeleteTag = (tag: SmartTag) => {
-    Alert.alert('Delete Tag', `Remove smart tag ${tag.tagCode}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteTagTitle'), `${tag.tagCode}?`, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await api.delete(`/tags/${tag.id}`);
             await loadData();
           } catch (err: any) {
-            Alert.alert('Error', err.message || 'Failed to delete tag.');
+            Alert.alert(t('error'), err.message || 'Failed to delete tag.');
           }
         },
       },
@@ -121,9 +123,9 @@ export default function TagsScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Smart Tags"
-        subtitle={`${tags.length} ${tags.length === 1 ? 'Smart Tag' : 'Smart Tags'}`}
-        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        title={t('smartTagsTitle')}
+        subtitle={`${tags.length} ${tags.length === 1 ? t('smartTagSingular') : t('smartTagsPlural')}`}
+        rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
       <FlatList
@@ -133,9 +135,9 @@ export default function TagsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
         ListEmptyComponent={
           <EmptyState
-            title="No smart tags yet"
-            description="Activate a physical or digital KiddieTag QR code and assign it to a child."
-            actionLabel="Add Smart Tag"
+            title={t('noTagsTitle')}
+            description={t('noTagsDesc')}
+            actionLabel={t('addSmartTag')}
             onAction={openAdd}
           />
         }
@@ -148,18 +150,18 @@ export default function TagsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.code}>{item.tagCode}</Text>
                 <Text style={styles.childName}>
-                  {item.child?.name || 'Unassigned'}
+                  {item.child?.name || t('unassigned')}
                 </Text>
               </View>
               <Badge
-                label={item.isActive ? 'Active' : 'Paused'}
+                label={item.isActive ? t('active') : t('paused')}
                 tone={item.isActive ? 'green' : 'slate'}
               />
             </View>
 
             <View style={styles.cardFooter}>
               <View style={styles.switchRow}>
-                <Text style={styles.switchLabel}>Tag Active</Text>
+                <Text style={styles.switchLabel}>{t('tagActive')}</Text>
                 <Switch
                   value={item.isActive}
                   onValueChange={() => handleToggleActive(item)}
@@ -183,24 +185,24 @@ export default function TagsScreen() {
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Activate Smart Tag</Text>
+            <Text style={styles.modalTitle}>{t('activateSmartTag')}</Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
               <Ionicons name="close" size={24} color={Colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
             <InputField
-              label="Tag Code *"
+              label={t('tagCodeLabel')}
               value={tagCode}
               onChangeText={setTagCode}
               autoCapitalize="characters"
               placeholder="e.g. KID-8842"
             />
 
-            <Text style={styles.selectLabel}>Assign to Child *</Text>
+            <Text style={styles.selectLabel}>{t('assignToChild')}</Text>
             {children.length === 0 ? (
               <Text style={styles.noChildNote}>
-                Create a child profile first on the Children tab.
+                {t('noChildFirstNote')}
               </Text>
             ) : (
               children.map((ch) => (
@@ -228,7 +230,7 @@ export default function TagsScreen() {
             )}
 
             <PrimaryButton
-              title="Activate Tag"
+              title={t('activateTag')}
               onPress={handleCreateTag}
               loading={saving}
               disabled={children.length === 0}

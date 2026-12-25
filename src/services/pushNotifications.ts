@@ -54,7 +54,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('kidditag-alerts', {
-        name: 'KiddieTag Safety Alerts',
+        name: 'KiddiTag Safety Alerts',
         importance: Notifications.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
         lightColor: '#582be8',
@@ -86,7 +86,7 @@ export async function registerForPushNotificationsAsync(): Promise<PushRegistrat
     );
     const expoPushToken = tokenResponse.data;
 
-    // Register token with KiddieTag API
+    // Register token with KiddiTag API
     await api.post('/notifications/push-token', {
       token: expoPushToken,
       platform: Platform.OS,
