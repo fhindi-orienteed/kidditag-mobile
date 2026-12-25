@@ -95,7 +95,7 @@ export default function TagsScreen() {
   const handleShareTag = async (tag: SmartTag) => {
     const url = `${WEB_BASE_URL}/scan/${tag.tagCode}`;
     await Share.share({
-      message: `KiddieTag Emergency Profile (${tag.tagCode}): ${url}`,
+      message: `KiddiTag Emergency Profile (${tag.tagCode}): ${url}`,
       url,
     });
   };
@@ -134,7 +134,7 @@ export default function TagsScreen() {
         ListEmptyComponent={
           <EmptyState
             title="No smart tags yet"
-            description="Activate a physical or digital KiddieTag QR code and assign it to a child."
+            description="Activate a physical or digital KiddiTag QR code and assign it to a child."
             actionLabel="Add Smart Tag"
             onAction={openAdd}
           />

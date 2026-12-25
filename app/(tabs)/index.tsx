@@ -142,7 +142,7 @@ export default function OverviewScreen() {
             <View style={styles.shieldDot} />
             <Ionicons name="shield-checkmark" size={14} color="#86efac" />
             <Text style={styles.shieldText}>
-              KiddieTag Safety Shield Active · {counts.tags} {counts.tags === 1 ? 'Tag' : 'Tags'} Protected
+              KiddiTag Safety Shield Active · {counts.tags} {counts.tags === 1 ? 'Tag' : 'Tags'} Protected
             </Text>
           </View>
 

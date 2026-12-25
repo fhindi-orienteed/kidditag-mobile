@@ -1,4 +1,4 @@
-// Exact KiddieTag logo & brand palette (synced with kidditag-web _variables.scss)
+// Exact KiddiTag logo & brand palette (synced with kidditag-web _variables.scss)
 export const Colors = {
   primary: '#582be8',       // Logo Purple ("Kiddie" & shield)
   primaryDark: '#4b22ce',
