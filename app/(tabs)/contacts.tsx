@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -20,6 +21,7 @@ import { Colors, Radii } from '../../src/theme';
 import type { EmergencyContact } from '../../src/types';
 
 export default function ContactsScreen() {
+  const { t } = useLanguage();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -99,17 +101,17 @@ export default function ContactsScreen() {
   };
 
   const handleDelete = (contact: EmergencyContact) => {
-    Alert.alert('Delete Contact', `Remove ${contact.name} from emergency contacts?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('deleteContactTitle'), `${contact.name}?`, [
+      { text: t('cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: t('delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await api.delete(`/contacts/${contact.id}`);
             await loadContacts();
           } catch (err: any) {
-            Alert.alert('Error', err.message || 'Failed to delete contact.');
+            Alert.alert(t('error'), err.message || 'Failed to delete contact.');
           }
         },
       },
@@ -119,9 +121,9 @@ export default function ContactsScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Emergency Contacts"
-        subtitle={`${contacts.length} ${contacts.length === 1 ? 'Contact' : 'Contacts'}`}
-        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        title={t('contactsTitle')}
+        subtitle={`${contacts.length} ${contacts.length === 1 ? t('contactSingular') : t('contactsPlural')}`}
+        rightAction={{ icon: 'add', label: t('add'), onPress: openAdd }}
         showBell
       />
       <FlatList
@@ -131,9 +133,9 @@ export default function ContactsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
         ListEmptyComponent={
           <EmptyState
-            title="No emergency contacts yet"
-            description="Add parents, guardians, or trusted family members who can be reached when a tag is scanned."
-            actionLabel="Add Emergency Contact"
+            title={t('noContactsTitle')}
+            description={t('noContactsDesc')}
+            actionLabel={t('addEmergencyContact')}
             onAction={openAdd}
           />
         }
@@ -177,29 +179,29 @@ export default function ContactsScreen() {
         <View style={styles.modalWrap}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>
-              {editing ? 'Edit Contact' : 'Add Emergency Contact'}
+              {editing ? t('editContact') : t('addEmergencyContact')}
             </Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
               <Ionicons name="close" size={24} color={Colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField label="Full Name *" value={name} onChangeText={setName} placeholder="e.g. Sarah Sinclair" />
+            <InputField label={t('fullNameLabel')} value={name} onChangeText={setName} placeholder="e.g. Sarah Sinclair" />
             <InputField
-              label="Phone Number *"
+              label={t('phoneNumberLabel')}
               value={phoneNumber}
               onChangeText={setPhoneNumber}
               keyboardType="phone-pad"
               placeholder="+34 665 091 344"
             />
             <InputField
-              label="Relationship"
+              label={t('relationshipLabel')}
               value={relationship}
               onChangeText={setRelationship}
               placeholder="e.g. Mother, Father, Guardian"
             />
             <InputField
-              label="Email (Optional)"
+              label={t('emailOptionalLabel')}
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -207,7 +209,7 @@ export default function ContactsScreen() {
               placeholder="contact@example.com"
             />
             <PrimaryButton
-              title={editing ? 'Save Changes' : 'Add Contact'}
+              title={editing ? t('saveChanges') : t('addContact')}
               onPress={handleSave}
               loading={saving}
               style={{ marginTop: 8 }}

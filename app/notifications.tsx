@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../src/context/LanguageContext';
 import api, { unwrapData } from '../src/services/api';
 import { Badge, Card, EmptyState } from '../src/components/UI';
 import { ScreenHeader } from '../src/components/ScreenHeader';
@@ -33,6 +34,7 @@ function getIconConfig(type: string): { name: keyof typeof Ionicons.glyphMap; co
 }
 
 export default function NotificationsScreen() {
+  const { t } = useLanguage();
   const [items, setItems] = useState<AccountNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -94,14 +96,14 @@ export default function NotificationsScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Notifications"
-        subtitle={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        title={t('notificationsTitle')}
+        subtitle={unreadCount > 0 ? `${unreadCount} ${t('unreadCountLabel')}` : t('allCaughtUp')}
         showBack
         rightAction={
           unreadCount > 0
             ? {
                 icon: 'checkmark-done-outline',
-                label: 'Read all',
+                label: t('readAll'),
                 onPress: handleMarkAllRead,
               }
             : undefined
@@ -118,8 +120,8 @@ export default function NotificationsScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="notifications-off-outline"
-            title="No notifications yet"
-            description="Tag scan alerts, account updates, and billing activity will appear here."
+            title={t('noNotificationsTitle')}
+            description={t('noNotificationsDesc')}
           />
         }
         renderItem={({ item }) => {
@@ -142,7 +144,7 @@ export default function NotificationsScreen() {
                         {item.title}
                       </Text>
                       <Badge
-                        label={item.isRead ? 'Read' : 'Unread'}
+                        label={item.isRead ? t('read') : t('unread')}
                         tone={item.isRead ? 'slate' : 'purple'}
                       />
                     </View>

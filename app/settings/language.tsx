@@ -36,12 +36,12 @@ export default function SettingsLanguageScreen() {
     if (item.code === currentOption.code) return;
 
     Alert.alert(
-      'Change Language',
-      `Switch the app language to ${item.label}? The app needs to reload to apply the new language and layout.`,
+      t('changeLanguageTitle'),
+      t('changeLanguageMsg').replace('{{lang}}', item.label),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Reload Now',
+          text: t('reloadNow'),
           onPress: async () => {
             await setLanguage(item.code);
             const shouldBeRtl = item.dir === 'rtl';
@@ -64,7 +64,7 @@ export default function SettingsLanguageScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('selectLanguage')}
-        subtitle={`${MOBILE_LANGUAGES.length} supported languages`}
+        subtitle={`${MOBILE_LANGUAGES.length} ${t('supportedLanguages')}`}
         showBack
       />
 

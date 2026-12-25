@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -19,6 +20,7 @@ import { Colors, Radii } from '../../src/theme';
 import type { ChildProfile } from '../../src/types';
 
 export default function ChildrenScreen() {
+  const { t } = useLanguage();
   const [children, setChildren] = useState<ChildProfile[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -109,19 +111,19 @@ export default function ChildrenScreen() {
 
   const handleDelete = (child: ChildProfile) => {
     Alert.alert(
-      'Delete Child Profile',
-      `Are you sure you want to delete ${child.name}?`,
+      t('deleteChildTitle'),
+      `${t('deleteChildConfirm')} ${child.name}?`,
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('delete'),
           style: 'destructive',
           onPress: async () => {
             try {
               await api.delete(`/children/${child.id}`);
               await loadChildren();
             } catch (err: any) {
-              Alert.alert('Error', err.message || 'Failed to delete child profile.');
+              Alert.alert(t('error'), err.message || 'Failed to delete child profile.');
             }
           },
         },
@@ -132,9 +134,9 @@ export default function ChildrenScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title="Children"
-        subtitle={`${children.length} ${children.length === 1 ? 'Child Profile' : 'Child Profiles'}`}
-        rightAction={{ icon: 'add', label: 'Add', onPress: openAdd }}
+        title={t('childrenTitle')}
+        subtitle={`${children.length} ${children.length === 1 ? t('childProfileSingular') : t('childProfilesPlural')}`}
+        rightAction={{ icon: 'add', label: t('add'), onPress: openAdd }}
         showBell
       />
       <FlatList
@@ -144,9 +146,9 @@ export default function ChildrenScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
         ListEmptyComponent={
           <EmptyState
-            title="No children profiles yet"
-            description="Create your first child profile to link smart QR safety tags and emergency contacts."
-            actionLabel="Add Child Profile"
+            title={t('noChildrenTitle')}
+            description={t('noChildrenDesc')}
+            actionLabel={t('addChildProfile')}
             onAction={openAdd}
           />
         }
@@ -161,8 +163,8 @@ export default function ChildrenScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.name}>{item.name}</Text>
                 <Text style={styles.meta}>
-                  DOB: {item.dateOfBirth ? item.dateOfBirth.slice(0, 10) : '—'}
-                  {item.gender ? ` • ${item.gender}` : ''}
+                  {t('dob')}: {item.dateOfBirth ? item.dateOfBirth.slice(0, 10) : '—'}
+                  {item.gender ? ` • ${item.gender.toLowerCase() === 'female' ? t('female') : t('male')}` : ''}
                 </Text>
               </View>
               <View style={styles.actions}>
@@ -176,16 +178,16 @@ export default function ChildrenScreen() {
             </View>
 
             <View style={styles.badges}>
-              <Badge label={`${item.tags?.length || 0} Tags`} tone="purple" />
-              <Badge label={`${item.contacts?.length || 0} Contacts`} tone="green" />
-              {item.allergies ? <Badge label="Allergies Listed" tone="amber" /> : null}
+              <Badge label={`${item.tags?.length || 0} ${t('tagsLabel')}`} tone="purple" />
+              <Badge label={`${item.contacts?.length || 0} ${t('contactsLabel')}`} tone="green" />
+              {item.allergies ? <Badge label={t('allergiesListed')} tone="amber" /> : null}
             </View>
 
             {item.allergies ? (
-              <Text style={styles.detailText}>Allergies: {item.allergies}</Text>
+              <Text style={styles.detailText}>{t('allergiesLabel')}: {item.allergies}</Text>
             ) : null}
             {item.medicalInfo ? (
-              <Text style={styles.detailText}>Medical: {item.medicalInfo}</Text>
+              <Text style={styles.detailText}>{t('medicalLabel')}: {item.medicalInfo}</Text>
             ) : null}
           </Card>
         )}
@@ -195,23 +197,23 @@ export default function ChildrenScreen() {
         <View style={styles.modalWrap}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>
-              {editing ? 'Edit Child Profile' : 'Add Child Profile'}
+              {editing ? t('editChildProfile') : t('addChildProfile')}
             </Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
               <Ionicons name="close" size={24} color={Colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField label="First Name *" value={firstName} onChangeText={setFirstName} placeholder="e.g. Maya" />
-            <InputField label="Last Name" value={lastName} onChangeText={setLastName} placeholder="e.g. Sinclair" />
+            <InputField label={`${t('firstName')} *`} value={firstName} onChangeText={setFirstName} placeholder="e.g. Maya" />
+            <InputField label={t('lastName')} value={lastName} onChangeText={setLastName} placeholder="e.g. Sinclair" />
             <InputField
-              label="Date of Birth * (YYYY-MM-DD)"
+              label={t('dobInputLabel')}
               value={dateOfBirth}
               onChangeText={setDateOfBirth}
               placeholder="2019-05-14"
             />
 
-            <Text style={styles.genderLabel}>Gender</Text>
+            <Text style={styles.genderLabel}>{t('genderLabel')}</Text>
             <View style={styles.genderRow}>
               {(['Male', 'Female'] as const).map((g) => (
                 <TouchableOpacity
@@ -220,21 +222,21 @@ export default function ChildrenScreen() {
                   style={[styles.genderBtn, gender === g && styles.genderBtnActive]}
                 >
                   <Text style={[styles.genderText, gender === g && styles.genderTextActive]}>
-                    {g}
+                    {g === 'Male' ? t('male') : t('female')}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
 
             <InputField
-              label="Known Allergies"
+              label={t('knownAllergies')}
               value={allergies}
               onChangeText={setAllergies}
               multiline
               placeholder="e.g. Peanut allergy, dairy..."
             />
             <InputField
-              label="Medical Protocol & First Aid"
+              label={t('medicalProtocol')}
               value={medicalInfo}
               onChangeText={setMedicalInfo}
               multiline
@@ -242,7 +244,7 @@ export default function ChildrenScreen() {
             />
 
             <PrimaryButton
-              title={editing ? 'Save Changes' : 'Create Profile'}
+              title={editing ? t('saveChanges') : t('createProfile')}
               onPress={handleSave}
               loading={saving}
               style={{ marginTop: 8 }}
