@@ -1,7 +1,8 @@
-import { Redirect } from 'expo-router';
-import { useAuth } from '../src/context/AuthContext';
+import React from 'react';
+import { View } from 'react-native';
+import { Colors } from '../src/theme';
 
+// RootNavigator in app/_layout.tsx handles routing to /onboarding, /(auth)/login, or /(tabs)
 export default function Index() {
-  const { token } = useAuth();
-  return <Redirect href={token ? '/(tabs)' : '/(auth)/login'} />;
+  return <View style={{ flex: 1, backgroundColor: Colors.bg }} />;
 }

@@ -15,26 +15,23 @@ interface GoogleSignInButtonProps {
   onRequires2FA?: (tempToken: string) => void;
 }
 
-export function GoogleSignInButton({
+interface ConfiguredGoogleButtonProps extends GoogleSignInButtonProps {
+  webClientId?: string;
+  iosClientId?: string;
+  androidClientId?: string;
+}
+
+function ConfiguredGoogleButton({
   label = 'Continue with Google',
   onError,
   onRequires2FA,
-}: GoogleSignInButtonProps) {
+  webClientId,
+  iosClientId,
+  androidClientId,
+}: ConfiguredGoogleButtonProps) {
   const { loginWithGoogle } = useAuth();
   const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
-
-  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || webClientId;
-  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || webClientId;
-
-  const isConfigured = Boolean(
-    Platform.OS === 'ios'
-      ? iosClientId
-      : Platform.OS === 'android'
-        ? androidClientId
-        : webClientId
-  );
 
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
     clientId: webClientId,
@@ -72,12 +69,6 @@ export function GoogleSignInButton({
   }, [response, loginWithGoogle, onError, onRequires2FA]);
 
   const handlePress = async () => {
-    if (!isConfigured) {
-      onError?.(
-        'Google Sign-In is not configured yet. Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID (and iOS/Android Client IDs) in .env.'
-      );
-      return;
-    }
     onError?.('');
     try {
       await promptAsync();
@@ -97,10 +88,10 @@ export function GoogleSignInButton({
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={handlePress}
-        disabled={submitting || (isConfigured && !request)}
+        disabled={submitting || !request}
         style={[
           styles.googleBtn,
-          (submitting || (isConfigured && !request)) && { opacity: 0.65 },
+          (submitting || !request) && { opacity: 0.65 },
         ]}
       >
         {submitting ? (
@@ -113,6 +104,56 @@ export function GoogleSignInButton({
         )}
       </TouchableOpacity>
     </View>
+  );
+}
+
+export function GoogleSignInButton(props: GoogleSignInButtonProps) {
+  const { t } = useLanguage();
+
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || webClientId;
+  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || webClientId;
+
+  const isConfigured = Boolean(
+    Platform.OS === 'ios'
+      ? iosClientId
+      : Platform.OS === 'android'
+        ? androidClientId
+        : webClientId
+  );
+
+  // Never invoke Google.useIdTokenAuthRequest when client IDs are missing (prevents standalone crash)
+  if (!isConfigured) {
+    return (
+      <View>
+        <View style={styles.dividerRow}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>{t('or')}</Text>
+          <View style={styles.dividerLine} />
+        </View>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() =>
+            props.onError?.(
+              'Google Sign-In is not configured for this build.'
+            )
+          }
+          style={[styles.googleBtn, { opacity: 0.65 }]}
+        >
+          <Ionicons name="logo-google" size={18} color="#EA4335" />
+          <Text style={styles.googleBtnText}>{props.label || 'Continue with Google'}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <ConfiguredGoogleButton
+      {...props}
+      webClientId={webClientId}
+      iosClientId={iosClientId}
+      androidClientId={androidClientId}
+    />
   );
 }
 
