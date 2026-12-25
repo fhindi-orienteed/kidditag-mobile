@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { I18nManager } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 export type SupportedLang = 'en' | 'es' | 'fr' | 'ar' | 'he';
@@ -1034,7 +1035,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       try {
         const saved = await SecureStore.getItemAsync(LANG_STORAGE_KEY);
         if (saved && MOBILE_LANGUAGES.some((l) => l.code === saved)) {
-          setLang(saved as SupportedLang);
+          const code = saved as SupportedLang;
+          setLang(code);
+          const opt = MOBILE_LANGUAGES.find((l) => l.code === code);
+          const shouldBeRtl = opt?.dir === 'rtl';
+          if (I18nManager.isRTL !== shouldBeRtl) {
+            I18nManager.allowRTL(shouldBeRtl);
+            I18nManager.forceRTL(shouldBeRtl);
+          }
         }
       } catch {
         // Ignore storage read errors
@@ -1044,6 +1052,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = async (code: SupportedLang) => {
     setLang(code);
+    const opt = MOBILE_LANGUAGES.find((l) => l.code === code);
+    const shouldBeRtl = opt?.dir === 'rtl';
+    if (I18nManager.isRTL !== shouldBeRtl) {
+      I18nManager.allowRTL(shouldBeRtl);
+      I18nManager.forceRTL(shouldBeRtl);
+    }
     try {
       await SecureStore.setItemAsync(LANG_STORAGE_KEY, code);
     } catch {

@@ -15,13 +15,13 @@ import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, Card, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { Badge, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors, Radii } from '../../src/theme';
 import type { EmergencyContact } from '../../src/types';
 
 export default function ContactsScreen() {
-  const { t } = useLanguage();
+  const { t, isRtl } = useLanguage();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -139,39 +139,47 @@ export default function ContactsScreen() {
             onAction={openAdd}
           />
         }
-        renderItem={({ item }) => (
-          <Card style={styles.card}>
-            <View style={styles.cardTop}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {(item.name || 'C').slice(0, 2).toUpperCase()}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.phone}>{item.phoneNumber}</Text>
-                {item.relationship ? (
-                  <View style={{ marginTop: 4 }}>
-                    <Badge label={item.relationship} tone="purple" />
-                  </View>
-                ) : null}
-              </View>
-              <View style={styles.actions}>
-                <TouchableOpacity
-                  onPress={() => Linking.openURL(`tel:${item.phoneNumber}`)}
-                  style={[styles.iconBtn, { backgroundColor: Colors.greenSoft }]}
-                >
-                  <Ionicons name="call" size={18} color={Colors.green} />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => openEdit(item)} style={styles.iconBtn}>
-                  <Ionicons name="create-outline" size={19} color={Colors.primary} />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => handleDelete(item)} style={styles.iconBtn}>
-                  <Ionicons name="trash-outline" size={19} color={Colors.danger} />
-                </TouchableOpacity>
+        renderItem={({ item, index }) => (
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => openEdit(item)}
+            style={[
+              styles.row,
+              index < contacts.length - 1 && styles.rowBorder,
+            ]}
+          >
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>
+                {(item.name || 'C').slice(0, 2).toUpperCase()}
+              </Text>
+            </View>
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.phone} numberOfLines={1}>{item.phoneNumber}</Text>
+                {item.relationship ? <Badge label={item.relationship} tone="purple" /> : null}
               </View>
             </View>
-          </Card>
+
+            <View style={styles.actions}>
+              <TouchableOpacity
+                onPress={(e) => {
+                  e.stopPropagation();
+                  Linking.openURL(`tel:${item.phoneNumber}`);
+                }}
+                style={styles.callBtn}
+                accessibilityLabel="Call"
+              >
+                <Ionicons name="call" size={18} color={Colors.green} />
+              </TouchableOpacity>
+              <Ionicons
+                name={isRtl ? 'chevron-back' : 'chevron-forward'}
+                size={19}
+                color={Colors.textLight}
+              />
+            </View>
+          </TouchableOpacity>
         )}
       />
 
@@ -214,6 +222,17 @@ export default function ContactsScreen() {
               loading={saving}
               style={{ marginTop: 8 }}
             />
+            {editing ? (
+              <PrimaryButton
+                title={t('deleteContactTitle')}
+                variant="danger"
+                onPress={() => {
+                  setModalVisible(false);
+                  handleDelete(editing);
+                }}
+                style={{ marginTop: 10 }}
+              />
+            ) : null}
           </ScrollView>
         </View>
       </Modal>
@@ -223,39 +242,50 @@ export default function ContactsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  list: { padding: 16, paddingBottom: 32 },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  countText: { fontSize: 14, fontWeight: '700', color: Colors.textMuted },
-  addBtn: {
+  list: { paddingTop: 6, paddingBottom: 32 },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.primary,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: Radii.pill,
+    gap: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 15,
   },
-  addBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  card: { marginBottom: 12 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderSubtle,
+  },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 52,
+    minHeight: 52,
+    alignSelf: 'stretch',
+    borderRadius: 14,
     backgroundColor: Colors.blueSoft,
+    borderWidth: 1,
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { fontWeight: '800', color: Colors.blue, fontSize: 15 },
+  avatarText: { fontWeight: '800', color: Colors.blue, fontSize: 16 },
   name: { fontSize: 16, fontWeight: '800', color: Colors.text },
-  phone: { fontSize: 13, color: Colors.textBody, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  iconBtn: { padding: 7, borderRadius: Radii.sm },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 5,
+  },
+  phone: { fontSize: 13, color: Colors.textMuted },
+  actions: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  callBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: Colors.greenSoft,
+    borderWidth: 1,
+    borderColor: Colors.greenBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   modalWrap: { flex: 1, backgroundColor: Colors.bg },
   modalHeader: {
     flexDirection: 'row',
