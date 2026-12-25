@@ -85,6 +85,12 @@ function RootNavigator() {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="settings/language"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

@@ -13,7 +13,6 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { Badge, Card, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
 import { Colors, Radii } from '../../src/theme';
 
 export default function SettingsScreen() {
@@ -98,7 +97,11 @@ export default function SettingsScreen() {
             <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
           </TouchableOpacity>
 
-          <View style={styles.menuRow}>
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={() => router.push('/settings/language')}
+            style={styles.menuRow}
+          >
             <View style={[styles.menuIcon, { backgroundColor: Colors.blueSoft }]}>
               <Ionicons name="globe-outline" size={19} color={Colors.blue} />
             </View>
@@ -106,8 +109,8 @@ export default function SettingsScreen() {
               <Text style={styles.menuTitle}>Language</Text>
               <Text style={styles.menuSub}>{currentOption.label}</Text>
             </View>
-            <LanguageSwitcher />
-          </View>
+            <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
+          </TouchableOpacity>
         </Card>
 
         {/* Notifications Section */}
