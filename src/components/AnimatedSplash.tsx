@@ -106,7 +106,7 @@ export function AnimatedSplash({ ready }: AnimatedSplashProps) {
     d2.start();
     d3.start();
 
-    const timer = setTimeout(() => setMinTimeElapsed(true), 1500);
+    const timer = setTimeout(() => setMinTimeElapsed(true), 3000);
 
     return () => {
       clearTimeout(timer);
@@ -184,7 +184,7 @@ export function AnimatedSplash({ ready }: AnimatedSplashProps) {
             ]}
           >
             <Image
-              source={require('../../assets/logo.png')}
+              source={require('../../assets/splash-logo.png')}
               style={styles.logo}
               resizeMode="contain"
             />
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.bg,
+    backgroundColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,
@@ -251,28 +251,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   logoStage: {
-    width: 220,
-    height: 110,
+    width: 280,
+    height: 170,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   pulseRing: {
     position: 'absolute',
-    width: 150,
-    height: 150,
-    borderRadius: 75,
+    top: -18,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     borderWidth: 2,
     borderColor: Colors.primary,
-    backgroundColor: 'rgba(88, 43, 232, 0.08)',
+    backgroundColor: 'rgba(88, 43, 232, 0.06)',
   },
   logoBadge: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   logo: {
-    width: 220,
-    height: 68,
+    width: 260,
+    height: 150,
   },
   tagline: {
     marginTop: 14,

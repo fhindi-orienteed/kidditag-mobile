@@ -9,9 +9,9 @@
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/logo.png",
+      "image": "./assets/splash-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#faf9fe"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true,
@@ -30,7 +30,7 @@
       "package": "app.kidditag.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#582be8"
+        "backgroundColor": "#52209d"
       },
       "permissions": [
         "POST_NOTIFICATIONS"
@@ -39,6 +39,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow KiddiTag to use Face ID to unlock your caregiver dashboard."
+        }
+      ],
       [
         "expo-notifications",
         {

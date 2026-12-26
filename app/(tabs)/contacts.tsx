@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Linking,
@@ -23,6 +24,7 @@ import type { EmergencyContact } from '../../src/types';
 export default function ContactsScreen() {
   const { t, isRtl } = useLanguage();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<EmergencyContact | null>(null);
@@ -40,6 +42,8 @@ export default function ContactsScreen() {
       setContacts(Array.isArray(list) ? list : []);
     } catch {
       // Handled gracefully
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -122,10 +126,19 @@ export default function ContactsScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('contactsTitle')}
-        subtitle={`${contacts.length} ${contacts.length === 1 ? t('contactSingular') : t('contactsPlural')}`}
+        subtitle={
+          loading
+            ? undefined
+            : `${contacts.length} ${contacts.length === 1 ? t('contactSingular') : t('contactsPlural')}`
+        }
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
+      {loading ? (
+        <View style={styles.loaderWrap}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+        </View>
+      ) : (
       <FlatList
         data={contacts}
         keyExtractor={(item) => String(item.id)}
@@ -182,6 +195,7 @@ export default function ContactsScreen() {
           </TouchableOpacity>
         )}
       />
+      )}
 
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
@@ -242,6 +256,7 @@ export default function ContactsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
+  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { paddingTop: 6, paddingBottom: 32 },
   row: {
     flexDirection: 'row',

@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import api from '../../src/services/api';
-import { Badge, Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { Badge, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors } from '../../src/theme';
 
@@ -53,7 +53,7 @@ export default function NestedProfileScreen() {
   return (
     <View style={styles.container}>
       <ScreenHeader
-        title={t('profileTitle')}
+        title={t('personalInfo')}
         subtitle={user?.email || t('profileSub')}
         showBack
       />
@@ -62,48 +62,50 @@ export default function NestedProfileScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Card>
-          <Text style={styles.sectionTitle}>{t('personalInfo')}</Text>
+        <View style={styles.headerMeta}>
           <Text style={styles.emailText}>{user?.email}</Text>
-          <View style={{ marginBottom: 14 }}>
-            <Badge label={user?.role || 'account_owner'} tone="purple" />
+          <Badge label={user?.role || 'account_owner'} tone="purple" />
+        </View>
+
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <InputField label={t('firstName')} value={firstName} onChangeText={setFirstName} />
           </View>
-
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <InputField label={t('firstName')} value={firstName} onChangeText={setFirstName} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <InputField label={t('lastName')} value={lastName} onChangeText={setLastName} />
-            </View>
+          <View style={{ flex: 1 }}>
+            <InputField label={t('lastName')} value={lastName} onChangeText={setLastName} />
           </View>
+        </View>
 
-          <InputField
-            label={t('phoneNumber')}
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
-            keyboardType="phone-pad"
-            placeholder="+34 665 091 344"
-          />
-          <InputField
-            label={t('mobileNumber')}
-            value={mobileNumber}
-            onChangeText={setMobileNumber}
-            keyboardType="phone-pad"
-            placeholder="+34 665 091 344"
-          />
+        <InputField
+          label={t('phoneNumber')}
+          value={phoneNumber}
+          onChangeText={setPhoneNumber}
+          keyboardType="phone-pad"
+          placeholder="+34 665 091 344"
+        />
+        <InputField
+          label={t('mobileNumber')}
+          value={mobileNumber}
+          onChangeText={setMobileNumber}
+          keyboardType="phone-pad"
+          placeholder="+34 665 091 344"
+        />
 
-          <View style={styles.row}>
-            <View style={{ flex: 1 }}>
-              <InputField label={t('city')} value={city} onChangeText={setCity} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <InputField label={t('country')} value={country} onChangeText={setCountry} />
-            </View>
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <InputField label={t('city')} value={city} onChangeText={setCity} />
           </View>
+          <View style={{ flex: 1 }}>
+            <InputField label={t('country')} value={country} onChangeText={setCountry} />
+          </View>
+        </View>
 
-          <PrimaryButton title={t('saveProfile')} onPress={handleSaveProfile} loading={saving} />
-        </Card>
+        <PrimaryButton
+          title={t('saveProfile')}
+          onPress={handleSaveProfile}
+          loading={saving}
+          style={{ marginTop: 8 }}
+        />
       </ScrollView>
     </View>
   );
@@ -111,8 +113,13 @@ export default function NestedProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: Colors.text, marginBottom: 4 },
-  emailText: { fontSize: 13, color: Colors.textMuted, marginBottom: 8 },
+  content: { padding: 20, paddingBottom: 40 },
+  headerMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  emailText: { fontSize: 13, fontWeight: '600', color: Colors.textMuted },
   row: { flexDirection: 'row', gap: 10 },
 });
