@@ -4,9 +4,9 @@ import {
   Alert,
   FlatList,
   Modal,
+  Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -32,6 +32,8 @@ export default function ChildrenScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'hasTags' | 'noTags' | 'allergies' | 'hasContacts'>('all');
+  const [draftFilter, setDraftFilter] = useState<'all' | 'hasTags' | 'noTags' | 'allergies' | 'hasContacts'>('all');
+  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -109,6 +111,22 @@ export default function ChildrenScreen() {
     setActiveFilter('all');
   };
 
+  const openFilterSheet = () => {
+    setDraftFilter(activeFilter);
+    setFilterSheetVisible(true);
+  };
+
+  const handleApplyFilter = () => {
+    setActiveFilter(draftFilter);
+    setFilterSheetVisible(false);
+  };
+
+  const handleClearSheetFilter = () => {
+    setDraftFilter('all');
+    setActiveFilter('all');
+    setFilterSheetVisible(false);
+  };
+
   const openAdd = () => {
     setFirstName('');
     setLastName('');
@@ -159,48 +177,45 @@ export default function ChildrenScreen() {
       ) : (
         <>
           <View style={styles.searchBarSection}>
-            <View style={styles.searchInputWrap}>
-              <Ionicons name="search-outline" size={18} color={colors.textLight} />
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder={t('searchChildrenPlaceholder')}
-                placeholderTextColor={colors.textLight}
-                style={[styles.searchInput, isRtl && { textAlign: 'right' }]}
-                returnKeyType="search"
-                clearButtonMode="never"
-              />
-              {searchQuery.length > 0 ? (
-                <TouchableOpacity
-                  onPress={() => setSearchQuery('')}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
-                  <Ionicons name="close-circle" size={18} color={colors.textLight} />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.filterChipsRow}
-            >
-              {filterOptions.map((opt) => {
-                const selected = activeFilter === opt.key;
-                return (
+            <View style={styles.searchRow}>
+              <View style={styles.searchInputWrap}>
+                <Ionicons name="search-outline" size={18} color={colors.textLight} />
+                <TextInput
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder={t('searchChildrenPlaceholder')}
+                  placeholderTextColor={colors.textLight}
+                  style={[styles.searchInput, isRtl && { textAlign: 'right' }]}
+                  returnKeyType="search"
+                  clearButtonMode="never"
+                />
+                {searchQuery.length > 0 ? (
                   <TouchableOpacity
-                    key={opt.key}
-                    onPress={() => setActiveFilter(opt.key)}
-                    activeOpacity={0.75}
-                    style={[styles.filterChip, selected && styles.filterChipActive]}
+                    onPress={() => setSearchQuery('')}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <Text style={[styles.filterChipText, selected && styles.filterChipTextActive]}>
-                      {opt.label}
-                    </Text>
+                    <Ionicons name="close-circle" size={18} color={colors.textLight} />
                   </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
+                ) : null}
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={openFilterSheet}
+                style={[
+                  styles.filterSquareBtn,
+                  activeFilter !== 'all' && styles.filterSquareBtnActive,
+                ]}
+                accessibilityLabel={t('filtersTitle')}
+              >
+                <Ionicons
+                  name="options-outline"
+                  size={20}
+                  color={activeFilter !== 'all' ? colors.primary : colors.textBody}
+                />
+                {activeFilter !== 'all' ? <View style={styles.filterDot} /> : null}
+              </TouchableOpacity>
+            </View>
           </View>
 
           <FlatList
@@ -263,6 +278,73 @@ export default function ChildrenScreen() {
           />
         </>
       )}
+
+      {/* Filter Bottom Sheet */}
+      <Modal
+        visible={filterSheetVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterSheetVisible(false)}
+      >
+        <Pressable style={styles.sheetBackdrop} onPress={() => setFilterSheetVisible(false)}>
+          <Pressable style={styles.sheetContainer} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.sheetHandle} />
+
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>{t('filtersTitle')}</Text>
+              <TouchableOpacity onPress={() => setFilterSheetVisible(false)}>
+                <Ionicons name="close" size={22} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.sheetOptions}>
+              {filterOptions.map((opt, idx) => {
+                const selected = draftFilter === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    activeOpacity={0.75}
+                    onPress={() => setDraftFilter(opt.key)}
+                    style={[
+                      styles.sheetOptionRow,
+                      idx < filterOptions.length - 1 && styles.sheetOptionBorder,
+                      selected && styles.sheetOptionSelected,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.sheetOptionText,
+                        selected && styles.sheetOptionTextSelected,
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                    {selected ? (
+                      <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                    ) : (
+                      <View style={styles.sheetRadioEmpty} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <View style={styles.sheetActions}>
+              <PrimaryButton
+                title={t('clear')}
+                variant="secondary"
+                onPress={handleClearSheetFilter}
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                title={t('apply')}
+                onPress={handleApplyFilter}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
@@ -339,19 +421,24 @@ const createStyles = (colors: ThemeColors) => ({
   container: { flex: 1, backgroundColor: colors.bg },
   loaderWrap: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   searchBarSection: {
-    paddingTop: 12,
-    paddingBottom: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.borderSubtle,
   },
+  searchRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 10,
+  },
   searchInputWrap: {
+    flex: 1,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 8,
-    marginHorizontal: 16,
     paddingHorizontal: 12,
-    height: 42,
+    height: 44,
     borderRadius: Radii.md,
     backgroundColor: colors.bg,
     borderWidth: 1,
@@ -363,31 +450,99 @@ const createStyles = (colors: ThemeColors) => ({
     color: colors.text,
     paddingVertical: 0,
   },
-  filterChipsRow: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    gap: 8,
-  },
-  filterChip: {
-    paddingHorizontal: 13,
-    paddingVertical: 6,
-    borderRadius: Radii.pill,
+  filterSquareBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: Radii.md,
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    position: 'relative' as const,
   },
-  filterChipActive: {
+  filterSquareBtnActive: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
-  filterChipText: {
-    fontSize: 12,
-    fontWeight: '600' as const,
-    color: colors.textBody,
+  filterDot: {
+    position: 'absolute' as const,
+    top: 8,
+    right: 8,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
   },
-  filterChipTextActive: {
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 6, 28, 0.45)',
+    justifyContent: 'flex-end' as const,
+  },
+  sheetContainer: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 32,
+  },
+  sheetHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+    alignSelf: 'center' as const,
+    marginBottom: 14,
+  },
+  sheetHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    marginBottom: 12,
+  },
+  sheetTitle: {
+    fontSize: 18,
+    fontWeight: '800' as const,
+    color: colors.text,
+  },
+  sheetOptions: {
+    marginBottom: 20,
+  },
+  sheetOptionRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    borderRadius: Radii.md,
+  },
+  sheetOptionBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  sheetOptionSelected: {
+    backgroundColor: colors.primarySoft,
+  },
+  sheetOptionText: {
+    fontSize: 15,
+    fontWeight: '600' as const,
+    color: colors.text,
+  },
+  sheetOptionTextSelected: {
     color: colors.primary,
     fontWeight: '700' as const,
+  },
+  sheetRadioEmpty: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  sheetActions: {
+    flexDirection: 'row' as const,
+    gap: 12,
   },
   list: { paddingTop: 4, paddingBottom: 32 },
   row: {
