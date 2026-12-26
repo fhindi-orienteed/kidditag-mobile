@@ -40,6 +40,12 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow KiddiTag to use Face ID to unlock your caregiver dashboard."
+        }
+      ],
+      [
         "expo-notifications",
         {
           "icon": "./assets/icon.png",

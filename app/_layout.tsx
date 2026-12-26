@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
 import { ONBOARDING_STORAGE_KEY } from './onboarding';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
+import { AppLockOverlay } from '../src/components/AppLockOverlay';
 import { Colors } from '../src/theme';
 
 class AppErrorBoundary extends React.Component<
@@ -146,9 +147,14 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="children/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/account" options={{ headerShown: false }} />
         <Stack.Screen name="settings/profile" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/change-password" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/pin" options={{ headerShown: false }} />
         <Stack.Screen name="settings/language" options={{ headerShown: false }} />
+        <Stack.Screen name="settings/about-app" options={{ headerShown: false }} />
       </Stack>
+      <AppLockOverlay ready={appReady} />
       <AnimatedSplash ready={appReady} />
     </View>
   );
