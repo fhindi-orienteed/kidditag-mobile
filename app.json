@@ -60,6 +60,12 @@
           "imageWidth": 240,
           "resizeMode": "contain"
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.396330148372-2du8hm25anq4pvjrvls1oa8o5ocv7t06"
+        }
       ]
     ],
     "experiments": {
