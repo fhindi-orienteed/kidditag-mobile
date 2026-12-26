@@ -4,6 +4,7 @@ import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-rout
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
+import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
@@ -92,6 +93,11 @@ function RootNavigator() {
 
   const navReady = Boolean(rootNavState?.key);
   const appReady = !loading && onboardingChecked && navReady;
+
+  // Hide the native splash screen once React mounts so AnimatedSplash takes over seamlessly
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
   // Redirect between onboarding, auth flow, and authenticated tabs
   useEffect(() => {
