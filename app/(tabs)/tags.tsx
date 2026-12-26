@@ -131,11 +131,7 @@ export default function TagsScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('smartTagsTitle')}
-        subtitle={
-          loading
-            ? undefined
-            : `${tags.length} ${tags.length === 1 ? t('smartTagSingular') : t('smartTagsPlural')}`
-        }
+        showBack
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />

@@ -131,7 +131,7 @@ export default function SettingsScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('settingsTitle')}
-        subtitle={user?.email || t('settingsSubtitle')}
+        showBack
         showBell
       />
 

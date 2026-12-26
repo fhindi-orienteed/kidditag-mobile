@@ -189,7 +189,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     deleteTagTitle: 'Delete Tag',
 
     // Contacts
-    contactsTitle: 'Emergency Contacts',
+    contactsTitle: 'Contacts',
     contactSingular: 'Contact',
     contactsPlural: 'Contacts',
     noContactsTitle: 'No emergency contacts yet',
@@ -432,7 +432,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     deleteTagTitle: 'Eliminar etiqueta',
 
     // Contacts
-    contactsTitle: 'Contactos de emergencia',
+    contactsTitle: 'Contactos',
     contactSingular: 'Contacto',
     contactsPlural: 'Contactos',
     noContactsTitle: 'Aún no hay contactos de emergencia',
@@ -668,7 +668,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     tagActive: 'Balise active',
     deleteTagTitle: 'Supprimer la balise',
 
-    contactsTitle: 'Contacts d’urgence',
+    contactsTitle: 'Contacts',
     contactSingular: 'Contact',
     contactsPlural: 'Contacts',
     noContactsTitle: 'Aucun contact d’urgence',
@@ -903,7 +903,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     tagActive: 'البطاقة نشطة',
     deleteTagTitle: 'حذف البطاقة',
 
-    contactsTitle: 'جهات اتصال الطوارئ',
+    contactsTitle: 'جهات الاتصال',
     contactSingular: 'جهة اتصال',
     contactsPlural: 'جهات اتصال',
     noContactsTitle: 'لا توجد جهات اتصال بعد',
@@ -1138,7 +1138,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     tagActive: 'תג פעיל',
     deleteTagTitle: 'מחיקת תג',
 
-    contactsTitle: 'אנשי קשר לחירום',
+    contactsTitle: 'אנשי קשר',
     contactSingular: 'איש קשר',
     contactsPlural: 'אנשי קשר',
     noContactsTitle: 'אין אנשי קשר לחירום עדיין',

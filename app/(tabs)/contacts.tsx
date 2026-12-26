@@ -129,11 +129,7 @@ export default function ContactsScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('contactsTitle')}
-        subtitle={
-          loading
-            ? undefined
-            : `${contacts.length} ${contacts.length === 1 ? t('contactSingular') : t('contactsPlural')}`
-        }
+        showBack
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />

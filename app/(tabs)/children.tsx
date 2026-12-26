@@ -148,11 +148,7 @@ export default function ChildrenScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('childrenTitle')}
-        subtitle={
-          loading
-            ? undefined
-            : `${children.length} ${children.length === 1 ? t('childProfileSingular') : t('childProfilesPlural')}`
-        }
+        showBack
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
