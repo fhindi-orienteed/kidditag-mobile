@@ -9,9 +9,9 @@
     "newArchEnabled": true,
     "icon": "./assets/icon.png",
     "splash": {
-      "image": "./assets/logo.png",
+      "image": "./assets/splash-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#faf9fe"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": true,
