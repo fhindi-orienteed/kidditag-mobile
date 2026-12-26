@@ -26,11 +26,12 @@ const DARK_MODE_STORAGE_KEY = 'kidditag_dark_mode';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, pushStatus, enablePushNotifications, logout } = useAuth();
   const { currentOption, lang, isRtl, t } = useLanguage();
 
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [darkModeEnabled, setDarkModeEnabled] = useState(false);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(pushStatus === 'granted');
   const [hasPin, setHasPin] = useState(false);
 
   useFocusEffect(
@@ -91,6 +92,31 @@ export default function SettingsScreen() {
       await SecureStore.setItemAsync(DARK_MODE_STORAGE_KEY, String(next));
     } catch {
       // Ignore
+    }
+  };
+
+  const toggleNotifications = async (next: boolean) => {
+    if (next) {
+      const res = await enablePushNotifications();
+      setNotificationsEnabled(res.ok);
+      if (!res.ok) {
+        Alert.alert(t('notificationsTitle'), res.message);
+      }
+    } else {
+      setNotificationsEnabled(false);
+    }
+  };
+
+  const togglePin = async (next: boolean) => {
+    if (next) {
+      router.push('/settings/pin');
+    } else {
+      setHasPin(false);
+      try {
+        await SecureStore.deleteItemAsync(APP_PIN_STORAGE_KEY);
+      } catch {
+        // Ignore
+      }
     }
   };
 
@@ -183,11 +209,7 @@ export default function SettingsScreen() {
             />
           </View>
 
-          <TouchableOpacity
-            activeOpacity={0.75}
-            onPress={() => router.push('/settings/pin')}
-            style={styles.menuRow}
-          >
+          <View style={styles.menuRow}>
             <View style={[styles.menuIcon, { backgroundColor: Colors.primarySoft }]}>
               <Ionicons name="keypad-outline" size={19} color={Colors.primary} />
             </View>
@@ -195,9 +217,12 @@ export default function SettingsScreen() {
               <Text style={styles.menuTitle}>{t('setPinTitle')}</Text>
               <Text style={styles.menuSub}>{t('setPinSub')}</Text>
             </View>
-            {hasPin ? <Badge label={t('pinConfigured')} tone="green" /> : null}
-            <Ionicons name={chevronName} size={18} color={Colors.textLight} />
-          </TouchableOpacity>
+            <Switch
+              value={hasPin}
+              onValueChange={togglePin}
+              trackColor={{ true: Colors.primary, false: Colors.border }}
+            />
+          </View>
         </Card>
 
         {/* 3. Application Settings */}
@@ -217,6 +242,21 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name={chevronName} size={18} color={Colors.textLight} />
           </TouchableOpacity>
+
+          <View style={[styles.menuRow, styles.menuBorder]}>
+            <View style={[styles.menuIcon, { backgroundColor: Colors.greenSoft }]}>
+              <Ionicons name="notifications-outline" size={19} color={Colors.green} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.menuTitle}>{t('notificationsTitle')}</Text>
+              <Text style={styles.menuSub} numberOfLines={1}>{t('pushNotificationsSub')}</Text>
+            </View>
+            <Switch
+              value={notificationsEnabled || pushStatus === 'granted'}
+              onValueChange={toggleNotifications}
+              trackColor={{ true: Colors.primary, false: Colors.border }}
+            />
+          </View>
 
           <View style={styles.menuRow}>
             <View style={[styles.menuIcon, { backgroundColor: Colors.surfaceSubtle }]}>

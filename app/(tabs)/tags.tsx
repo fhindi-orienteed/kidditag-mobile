@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Modal,
@@ -25,6 +26,7 @@ export default function TagsScreen() {
   const { t } = useLanguage();
   const [tags, setTags] = useState<SmartTag[]>([]);
   const [children, setChildren] = useState<ChildProfile[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -43,6 +45,8 @@ export default function TagsScreen() {
       setChildren(Array.isArray(childList) ? childList : []);
     } catch {
       // Handled gracefully
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -124,10 +128,19 @@ export default function TagsScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('smartTagsTitle')}
-        subtitle={`${tags.length} ${tags.length === 1 ? t('smartTagSingular') : t('smartTagsPlural')}`}
+        subtitle={
+          loading
+            ? undefined
+            : `${tags.length} ${tags.length === 1 ? t('smartTagSingular') : t('smartTagsPlural')}`
+        }
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
+      {loading ? (
+        <View style={styles.loaderWrap}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+        </View>
+      ) : (
       <FlatList
         data={tags}
         keyExtractor={(item) => String(item.id)}
@@ -181,6 +194,7 @@ export default function TagsScreen() {
           </Card>
         )}
       />
+      )}
 
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
@@ -245,6 +259,7 @@ export default function TagsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
+  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, paddingBottom: 32 },
   topRow: {
     flexDirection: 'row',

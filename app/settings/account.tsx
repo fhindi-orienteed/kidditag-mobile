@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, Card, PrimaryButton } from '../../src/components/UI';
+import { Badge, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Colors } from '../../src/theme';
 
@@ -31,7 +31,7 @@ export default function SettingsAccountScreen() {
 
   const handleEnablePush = async () => {
     const res = await enablePushNotifications();
-    Alert.alert(res.ok ? t('pushNotificationsTitle') : t('pushNotificationsTitle'), res.message);
+    Alert.alert(t('pushNotificationsTitle'), res.message);
   };
 
   const handleLogout = () => {
@@ -49,25 +49,24 @@ export default function SettingsAccountScreen() {
         showBack
       />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}>
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{t('accountTitle')}</Text>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>{t('email')}</Text>
-            <Text style={styles.value}>{user?.email || '—'}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={styles.label}>Role</Text>
-            <Badge label={user?.role || 'account_owner'} tone="purple" />
-          </View>
-          <View style={[styles.infoRow, { borderBottomWidth: 0 }]}>
-            <Text style={styles.label}>Subscription</Text>
-            <Badge label={`${planName.toUpperCase()} • ${planStatus}`} tone="green" />
-          </View>
-        </Card>
+        <Text style={styles.sectionTitle}>{t('accountTitle')}</Text>
 
-        <Card style={styles.card}>
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>{t('email')}</Text>
+          <Text style={styles.value}>{user?.email || '—'}</Text>
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Role</Text>
+          <Badge label={user?.role || 'account_owner'} tone="purple" />
+        </View>
+        <View style={styles.infoRow}>
+          <Text style={styles.label}>Subscription</Text>
+          <Badge label={`${planName.toUpperCase()} • ${planStatus}`} tone="green" />
+        </View>
+
+        <View style={styles.pushSection}>
           <View style={styles.pushHeader}>
-            <Text style={styles.cardTitle}>{t('pushNotificationsTitle')}</Text>
+            <Text style={styles.sectionTitle}>{t('pushNotificationsTitle')}</Text>
             <Badge
               label={pushStatus === 'granted' ? t('enabled') : pushStatus}
               tone={pushStatus === 'granted' ? 'green' : 'amber'}
@@ -79,9 +78,14 @@ export default function SettingsAccountScreen() {
             variant="secondary"
             onPress={handleEnablePush}
           />
-        </Card>
+        </View>
 
-        <PrimaryButton title={t('signOut')} variant="danger" onPress={handleLogout} />
+        <PrimaryButton
+          title={t('signOut')}
+          variant="danger"
+          onPress={handleLogout}
+          style={{ marginTop: 24 }}
+        />
       </ScrollView>
     </View>
   );
@@ -89,24 +93,26 @@ export default function SettingsAccountScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
-  card: { marginBottom: 16 },
-  cardTitle: { fontSize: 16, fontWeight: '800', color: Colors.text, marginBottom: 10 },
+  content: { padding: 20, paddingBottom: 40 },
+  sectionTitle: { fontSize: 15, fontWeight: '800', color: Colors.text, marginBottom: 8 },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 11,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderSubtle,
   },
   label: { fontSize: 13, fontWeight: '600', color: Colors.textMuted },
   value: { fontSize: 14, fontWeight: '700', color: Colors.text },
+  pushSection: {
+    marginTop: 24,
+  },
   pushHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   desc: { fontSize: 13, color: Colors.textBody, marginBottom: 14, lineHeight: 19 },
 });

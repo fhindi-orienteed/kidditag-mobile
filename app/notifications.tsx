@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -37,6 +38,7 @@ export default function NotificationsScreen() {
   const { t } = useLanguage();
   const [items, setItems] = useState<AccountNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadNotifications = useCallback(async () => {
@@ -48,6 +50,8 @@ export default function NotificationsScreen() {
       setUnreadCount(payload?.unreadCount ?? list.filter((n) => !n.isRead).length);
     } catch {
       // Handled gracefully
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -109,6 +113,11 @@ export default function NotificationsScreen() {
             : undefined
         }
       />
+      {loading ? (
+        <View style={styles.loaderWrap}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+        </View>
+      ) : (
       <FlatList
         data={items}
         keyExtractor={(item) => String(item.id)}
@@ -164,12 +173,14 @@ export default function NotificationsScreen() {
           );
         }}
       />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
+  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, paddingBottom: 32 },
   emptyList: { flexGrow: 1, justifyContent: 'center' },
   headerRow: {

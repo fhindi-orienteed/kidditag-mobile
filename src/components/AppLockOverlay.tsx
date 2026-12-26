@@ -1,21 +1,22 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   AppState,
   AppStateStatus,
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import { Ionicons } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { PrimaryButton } from './UI';
-import { Colors, Radii } from '../theme';
+import { Colors } from '../theme';
 
 export const BIOMETRIC_STORAGE_KEY = 'kidditag_biometric_enabled';
 export const APP_PIN_STORAGE_KEY = 'kidditag_app_pin';
@@ -23,6 +24,12 @@ export const APP_PIN_STORAGE_KEY = 'kidditag_app_pin';
 interface AppLockOverlayProps {
   ready: boolean;
 }
+
+const KEYPAD_ROWS = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+] as const;
 
 export function AppLockOverlay({ ready }: AppLockOverlayProps) {
   const { token, logout } = useAuth();
@@ -37,6 +44,17 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
 
   const appStateRef = useRef<AppStateStatus>((AppState.currentState as AppStateStatus) || 'active');
   const hasPromptedRef = useRef(false);
+  const shakeAnim = useRef(new Animated.Value(0)).current;
+
+  const triggerShake = useCallback(() => {
+    Animated.sequence([
+      Animated.timing(shakeAnim, { toValue: 10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -10, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 8, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: -8, duration: 55, useNativeDriver: true }),
+      Animated.timing(shakeAnim, { toValue: 0, duration: 55, useNativeDriver: true }),
+    ]).start();
+  }, [shakeAnim]);
 
   const runBiometricPrompt = useCallback(async () => {
     if (authenticating) return;
@@ -87,6 +105,8 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
 
       if (isBio || pin) {
         setLocked(true);
+        setPinInput('');
+        setError(null);
         hasPromptedRef.current = false;
       } else {
         setLocked(false);
@@ -125,74 +145,149 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
     }
   }, [ready, locked, biometricEnabled, runBiometricPrompt]);
 
-  const handlePinChange = (val: string) => {
-    const digits = val.replace(/[^0-9]/g, '').slice(0, 4);
-    setPinInput(digits);
+  const handleDigitPress = (digit: string) => {
+    if (!savedPin || pinInput.length >= 4) return;
+    const next = pinInput + digit;
+    setPinInput(next);
     setError(null);
 
-    if (digits.length === 4 && savedPin) {
-      if (digits === savedPin) {
-        setLocked(false);
-        setPinInput('');
-        setError(null);
+    if (next.length === 4) {
+      if (next === savedPin) {
+        setTimeout(() => {
+          setLocked(false);
+          setPinInput('');
+          setError(null);
+        }, 120);
       } else {
+        triggerShake();
         setError('Incorrect PIN. Please try again.');
-        setPinInput('');
+        setTimeout(() => {
+          setPinInput('');
+        }, 380);
       }
     }
+  };
+
+  const handleBackspace = () => {
+    if (pinInput.length === 0) return;
+    setPinInput((prev) => prev.slice(0, -1));
+    setError(null);
   };
 
   if (!locked || !token) return null;
 
   return (
     <View style={styles.overlay}>
-      <View style={styles.card}>
-        <Image
-          source={require('../../assets/splash-logo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-
-        <View style={styles.lockIcon}>
-          <Ionicons
-            name={biometricEnabled ? 'finger-print-outline' : 'lock-closed-outline'}
-            size={34}
-            color={Colors.primary}
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.headerBlock}>
+          <Image
+            source={require('../../assets/splash-logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
           />
+          <Text style={styles.title}>
+            {savedPin ? 'Enter PIN' : 'App Locked'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {savedPin
+              ? 'Enter your 4-digit PIN to unlock KiddiTag'
+              : 'Authenticate with Face ID or Fingerprint to continue'}
+          </Text>
         </View>
 
-        <Text style={styles.title}>App Locked</Text>
-        <Text style={styles.subtitle}>
-          {biometricEnabled
-            ? 'Authenticate with Face ID or Fingerprint to continue.'
-            : 'Enter your 4-digit PIN to unlock KiddiTag.'}
-        </Text>
-
         {savedPin ? (
-          <View style={styles.pinWrap}>
-            <TextInput
-              value={pinInput}
-              onChangeText={handlePinChange}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={4}
-              placeholder="••••"
-              placeholderTextColor={Colors.textLight}
-              style={styles.pinInput}
+          <View style={styles.keypadSection}>
+            {/* 4 PIN Dots */}
+            <Animated.View
+              style={[
+                styles.dotsRow,
+                { transform: [{ translateX: shakeAnim }] },
+              ]}
+            >
+              {[0, 1, 2, 3].map((idx) => {
+                const filled = idx < pinInput.length;
+                return (
+                  <View
+                    key={idx}
+                    style={[
+                      styles.pinDot,
+                      filled && styles.pinDotFilled,
+                      error ? styles.pinDotError : null,
+                    ]}
+                  />
+                );
+              })}
+            </Animated.View>
+
+            <View style={styles.errorSlot}>
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            </View>
+
+            {/* Numeric Keypad */}
+            <View style={styles.keypad}>
+              {KEYPAD_ROWS.map((row, rIdx) => (
+                <View key={rIdx} style={styles.keypadRow}>
+                  {row.map((digit) => (
+                    <TouchableOpacity
+                      key={digit}
+                      activeOpacity={0.65}
+                      onPress={() => handleDigitPress(digit)}
+                      style={styles.keyBtn}
+                    >
+                      <Text style={styles.keyText}>{digit}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ))}
+
+              {/* Bottom Row: Biometric (optional) | 0 | Backspace */}
+              <View style={styles.keypadRow}>
+                {biometricEnabled ? (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={runBiometricPrompt}
+                    style={[styles.keyBtn, styles.keyActionBtn]}
+                    accessibilityLabel="Unlock with Biometrics"
+                  >
+                    <Ionicons name="finger-print-outline" size={28} color={Colors.primary} />
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.keyPlaceholder} />
+                )}
+
+                <TouchableOpacity
+                  activeOpacity={0.65}
+                  onPress={() => handleDigitPress('0')}
+                  style={styles.keyBtn}
+                >
+                  <Text style={styles.keyText}>0</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={handleBackspace}
+                  style={[styles.keyBtn, styles.keyActionBtn]}
+                  accessibilityLabel="Delete digit"
+                >
+                  <Ionicons name="backspace-outline" size={26} color={Colors.text} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.bioOnlySection}>
+            <View style={styles.lockIcon}>
+              <Ionicons name="finger-print-outline" size={38} color={Colors.primary} />
+            </View>
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+            <PrimaryButton
+              title="Unlock with Biometrics"
+              onPress={runBiometricPrompt}
+              loading={authenticating}
+              style={{ width: '100%', maxWidth: 280, marginTop: 12 }}
             />
           </View>
-        ) : null}
-
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        {biometricEnabled ? (
-          <PrimaryButton
-            title="Unlock with Biometrics"
-            onPress={runBiometricPrompt}
-            loading={authenticating}
-            style={{ width: '100%', marginTop: 8 }}
-          />
-        ) : null}
+        )}
 
         <TouchableOpacity
           onPress={async () => {
@@ -203,7 +298,7 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
         >
           <Text style={styles.signOutText}>{t('signOut')}</Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     </View>
   );
 }
@@ -216,71 +311,129 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: Colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
     zIndex: 9998,
   },
-  card: {
-    width: '100%',
-    maxWidth: 360,
-    alignItems: 'center',
-  },
-  logo: {
-    width: 190,
-    height: 100,
-    marginBottom: 20,
-  },
-  lockIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: Colors.primarySoft,
-    borderWidth: 1.5,
-    borderColor: Colors.primaryBorder,
+  safe: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+  },
+  headerBlock: {
+    alignItems: 'center',
+    marginVertical: 20,
+  },
+  logo: {
+    width: 170,
+    height: 90,
+    marginBottom: 14,
   },
   title: {
     fontSize: 22,
     fontWeight: '800',
     color: Colors.text,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: Colors.textMuted,
     textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 20,
   },
-  pinWrap: {
+  keypadSection: {
     width: '100%',
-    marginBottom: 12,
+    alignItems: 'center',
   },
-  pinInput: {
+  dotsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 18,
+    marginBottom: 10,
+  },
+  pinDot: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: Colors.primaryBorder,
     backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radii.md,
-    paddingVertical: 14,
-    fontSize: 22,
-    fontWeight: '800',
-    letterSpacing: 12,
-    textAlign: 'center',
-    color: Colors.text,
+  },
+  pinDotFilled: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  pinDotError: {
+    backgroundColor: Colors.danger,
+    borderColor: Colors.danger,
+  },
+  errorSlot: {
+    height: 22,
+    justifyContent: 'center',
+    marginBottom: 14,
   },
   errorText: {
     color: Colors.danger,
     fontSize: 13,
     fontWeight: '600',
-    marginBottom: 10,
     textAlign: 'center',
   },
+  keypad: {
+    gap: 14,
+  },
+  keypadRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 24,
+  },
+  keyBtn: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#140d3a',
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
+  },
+  keyActionBtn: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  keyPlaceholder: {
+    width: 72,
+    height: 72,
+  },
+  keyText: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+  bioOnlySection: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  lockIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Colors.primarySoft,
+    borderWidth: 1.5,
+    borderColor: Colors.primaryBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
   signOutLink: {
-    marginTop: 22,
-    padding: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
   signOutText: {
     fontSize: 14,

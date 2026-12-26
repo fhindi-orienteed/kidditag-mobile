@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Modal,
@@ -7,6 +8,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -23,7 +25,10 @@ export default function ChildrenScreen() {
   const { t, isRtl } = useLanguage();
   const router = useRouter();
   const [children, setChildren] = useState<ChildProfile[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'hasTags' | 'noTags' | 'allergies' | 'hasContacts'>('all');
   const [modalVisible, setModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +46,8 @@ export default function ChildrenScreen() {
       setChildren(Array.isArray(list) ? list : []);
     } catch {
       // Handled gracefully
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -54,6 +61,49 @@ export default function ChildrenScreen() {
     setRefreshing(true);
     await loadChildren();
     setRefreshing(false);
+  };
+
+  const filterOptions = useMemo(
+    () =>
+      [
+        { key: 'all', label: t('filterAll') },
+        { key: 'hasTags', label: t('filterHasTags') },
+        { key: 'noTags', label: t('filterNoTags') },
+        { key: 'allergies', label: t('filterAllergies') },
+        { key: 'hasContacts', label: t('filterHasContacts') },
+      ] as const,
+    [t]
+  );
+
+  const filteredChildren = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return children.filter((child) => {
+      if (activeFilter === 'hasTags' && !(child.tags && child.tags.length > 0)) return false;
+      if (activeFilter === 'noTags' && child.tags && child.tags.length > 0) return false;
+      if (activeFilter === 'allergies' && !child.allergies?.trim()) return false;
+      if (activeFilter === 'hasContacts' && !(child.contacts && child.contacts.length > 0)) return false;
+
+      if (!q) return true;
+      const haystack = [
+        child.name,
+        child.firstName,
+        child.lastName,
+        child.allergies,
+        child.medicalInfo,
+        ...(child.tags?.map((tag) => tag.tagCode) || []),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [children, searchQuery, activeFilter]);
+
+  const hasActiveFilter = searchQuery.trim().length > 0 || activeFilter !== 'all';
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setActiveFilter('all');
   };
 
   const openAdd = () => {
@@ -95,58 +145,125 @@ export default function ChildrenScreen() {
     <View style={styles.container}>
       <ScreenHeader
         title={t('childrenTitle')}
-        subtitle={`${children.length} ${children.length === 1 ? t('childProfileSingular') : t('childProfilesPlural')}`}
+        subtitle={
+          loading
+            ? undefined
+            : `${children.length} ${children.length === 1 ? t('childProfileSingular') : t('childProfilesPlural')}`
+        }
         rightAction={{ icon: 'add', onPress: openAdd, accessibilityLabel: t('add') }}
         showBell
       />
-      <FlatList
-        data={children}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
-        }
-        ListEmptyComponent={
-          <EmptyState
-            title={t('noChildrenTitle')}
-            description={t('noChildrenDesc')}
-            actionLabel={t('addChildProfile')}
-            onAction={openAdd}
+      {loading ? (
+        <View style={styles.loaderWrap}>
+          <ActivityIndicator size="large" color={Colors.primary} />
+        </View>
+      ) : (
+        <>
+          <View style={styles.searchBarSection}>
+            <View style={styles.searchInputWrap}>
+              <Ionicons name="search-outline" size={18} color={Colors.textLight} />
+              <TextInput
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder={t('searchChildrenPlaceholder')}
+                placeholderTextColor={Colors.textLight}
+                style={[styles.searchInput, isRtl && { textAlign: 'right' }]}
+                returnKeyType="search"
+                clearButtonMode="never"
+              />
+              {searchQuery.length > 0 ? (
+                <TouchableOpacity
+                  onPress={() => setSearchQuery('')}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons name="close-circle" size={18} color={Colors.textLight} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.filterChipsRow}
+            >
+              {filterOptions.map((opt) => {
+                const selected = activeFilter === opt.key;
+                return (
+                  <TouchableOpacity
+                    key={opt.key}
+                    onPress={() => setActiveFilter(opt.key)}
+                    activeOpacity={0.75}
+                    style={[styles.filterChip, selected && styles.filterChipActive]}
+                  >
+                    <Text style={[styles.filterChipText, selected && styles.filterChipTextActive]}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          <FlatList
+            data={filteredChildren}
+            keyExtractor={(item) => String(item.id)}
+            contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+            }
+            ListEmptyComponent={
+              hasActiveFilter && children.length > 0 ? (
+                <EmptyState
+                  title={t('noMatchingChildrenTitle')}
+                  description={t('noMatchingChildrenDesc')}
+                  actionLabel={t('clearFilters')}
+                  onAction={clearFilters}
+                />
+              ) : (
+                <EmptyState
+                  title={t('noChildrenTitle')}
+                  description={t('noChildrenDesc')}
+                  actionLabel={t('addChildProfile')}
+                  onAction={openAdd}
+                />
+              )
+            }
+            renderItem={({ item, index }) => (
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => router.push(`/children/${item.id}`)}
+                style={[
+                  styles.row,
+                  index < filteredChildren.length - 1 && styles.rowBorder,
+                ]}
+              >
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>
+                    {(item.name || 'C').slice(0, 2).toUpperCase()}
+                  </Text>
+                </View>
+
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.name}>{item.name}</Text>
+
+                  <View style={styles.badges}>
+                    <Badge label={`${item.tags?.length || 0} ${t('tagsLabel')}`} tone="purple" />
+                    <Badge label={`${item.contacts?.length || 0} ${t('contactsLabel')}`} tone="green" />
+                    {item.allergies ? <Badge label={t('allergiesListed')} tone="amber" /> : null}
+                  </View>
+                </View>
+
+                <Ionicons
+                  name={isRtl ? 'chevron-back' : 'chevron-forward'}
+                  size={20}
+                  color={Colors.textLight}
+                />
+              </TouchableOpacity>
+            )}
           />
-        }
-        renderItem={({ item, index }) => (
-          <TouchableOpacity
-            activeOpacity={0.75}
-            onPress={() => router.push(`/children/${item.id}`)}
-            style={[
-              styles.row,
-              index < children.length - 1 && styles.rowBorder,
-            ]}
-          >
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {(item.name || 'C').slice(0, 2).toUpperCase()}
-              </Text>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Text style={styles.name}>{item.name}</Text>
-
-              <View style={styles.badges}>
-                <Badge label={`${item.tags?.length || 0} ${t('tagsLabel')}`} tone="purple" />
-                <Badge label={`${item.contacts?.length || 0} ${t('contactsLabel')}`} tone="green" />
-                {item.allergies ? <Badge label={t('allergiesListed')} tone="amber" /> : null}
-              </View>
-            </View>
-
-            <Ionicons
-              name={isRtl ? 'chevron-back' : 'chevron-forward'}
-              size={20}
-              color={Colors.textLight}
-            />
-          </TouchableOpacity>
-        )}
-      />
+        </>
+      )}
 
       <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modalWrap}>
@@ -221,7 +338,59 @@ export default function ChildrenScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.bg },
-  list: { paddingTop: 6, paddingBottom: 32 },
+  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  searchBarSection: {
+    paddingTop: 12,
+    paddingBottom: 10,
+    backgroundColor: Colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderSubtle,
+  },
+  searchInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 16,
+    paddingHorizontal: 12,
+    height: 42,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.bg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: Colors.text,
+    paddingVertical: 0,
+  },
+  filterChipsRow: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    gap: 8,
+  },
+  filterChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.bg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  filterChipActive: {
+    backgroundColor: Colors.primarySoft,
+    borderColor: Colors.primary,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textBody,
+  },
+  filterChipTextActive: {
+    color: Colors.primary,
+    fontWeight: '700',
+  },
+  list: { paddingTop: 4, paddingBottom: 32 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
