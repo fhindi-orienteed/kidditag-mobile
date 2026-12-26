@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -15,9 +14,44 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, Card, EmptyState } from '../../src/components/UI';
+import { Badge, EmptyState } from '../../src/components/UI';
 import { Radii, ThemeColors } from '../../src/theme';
-import type { AccountNotification, ChildProfile, EmergencyContact, SmartTag } from '../../src/types';
+import type {
+  AccountNotification,
+  ChildProfile,
+  EmergencyContact,
+  SmartTag,
+  TagScanRecord,
+} from '../../src/types';
+
+interface RecentScanActivity {
+  id: number;
+  childId: number;
+  childName: string;
+  tagCode?: string;
+  locationName?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  accuracy?: number | null;
+  createdAt: string;
+}
+
+function formatScanTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const diffMs = Date.now() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) return `${diffHours}h ago`;
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 export default function OverviewScreen() {
   const { user } = useAuth();
@@ -33,7 +67,7 @@ export default function OverviewScreen() {
     contacts: 0,
     unread: 0,
   });
-  const [recentNotifications, setRecentNotifications] = useState<AccountNotification[]>([]);
+  const [recentScans, setRecentScans] = useState<RecentScanActivity[]>([]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -49,14 +83,48 @@ export default function OverviewScreen() {
       const contacts = unwrapData<EmergencyContact[]>(contactsRes) || [];
       const notifPayload = unwrapData<{ items?: AccountNotification[]; unreadCount?: number }>(notifRes);
       const items = Array.isArray(notifPayload?.items) ? notifPayload.items : [];
+      const childList = Array.isArray(children) ? children : [];
 
       setCounts({
-        children: Array.isArray(children) ? children.length : 0,
+        children: childList.length,
         tags: Array.isArray(tags) ? tags.length : 0,
         contacts: Array.isArray(contacts) ? contacts.length : 0,
         unread: notifPayload?.unreadCount ?? items.filter((n) => !n.isRead).length,
       });
-      setRecentNotifications(items.slice(0, 4));
+
+      // Load recent tag scans across all children
+      if (childList.length > 0) {
+        const scanResults = await Promise.all(
+          childList.map(async (child) => {
+            try {
+              const res = await api.get(`/tags/scans/child/${child.id}`);
+              const scanList = unwrapData<TagScanRecord[]>(res) || [];
+              if (!Array.isArray(scanList)) return [];
+              return scanList.map((s) => ({
+                id: s.id,
+                childId: child.id,
+                childName: child.name,
+                tagCode: s.tagCode,
+                locationName: s.locationName,
+                latitude: s.latitude,
+                longitude: s.longitude,
+                accuracy: s.accuracy,
+                createdAt: s.createdAt,
+              }));
+            } catch {
+              return [];
+            }
+          })
+        );
+
+        const merged = scanResults
+          .flat()
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          .slice(0, 6);
+        setRecentScans(merged);
+      } else {
+        setRecentScans([]);
+      }
     } catch {
       // Errors handled gracefully
     }
@@ -243,51 +311,92 @@ export default function OverviewScreen() {
             ))}
           </View>
 
-          {/* Recent Notifications */}
+          {/* Recent Activity (Tag Scans) */}
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t('recentActivity')}</Text>
-            <TouchableOpacity onPress={() => router.push('/notifications')}>
+            <TouchableOpacity onPress={() => router.push('/activity')}>
               <Text style={styles.seeAll}>{t('viewAll')}</Text>
             </TouchableOpacity>
           </View>
 
-          {recentNotifications.length === 0 ? (
+          {recentScans.length === 0 ? (
             <EmptyState
-              icon="notifications-off-outline"
-              title={t('noNotificationsTitle')}
+              icon="qr-code-outline"
+              title={t('noScansYet')}
               description={t('noNotificationsDesc')}
             />
           ) : (
-            <Card>
-              {recentNotifications.map((item, idx) => (
-                <TouchableOpacity
-                  key={item.id}
-                  onPress={() => router.push('/notifications')}
-                  style={[
-                    styles.notifRow,
-                    idx < recentNotifications.length - 1 && styles.notifBorder,
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <View style={styles.notifTop}>
-                      <Text style={styles.notifTitle} numberOfLines={1}>
-                        {item.title}
-                      </Text>
-                      <Badge
-                        label={item.isRead ? t('read') : t('unread')}
-                        tone={item.isRead ? 'slate' : 'purple'}
+            <View style={styles.activityList}>
+              {recentScans.map((scan, idx) => {
+                const hasCoords =
+                  typeof scan.latitude === 'number' && typeof scan.longitude === 'number';
+                const addressText =
+                  scan.locationName ||
+                  (hasCoords
+                    ? `${scan.latitude!.toFixed(4)}, ${scan.longitude!.toFixed(4)}`
+                    : 'Location not shared');
+
+                return (
+                  <TouchableOpacity
+                    key={`${scan.childId}-${scan.id}`}
+                    activeOpacity={0.75}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/scan-details',
+                        params: {
+                          childId: String(scan.childId),
+                          childName: scan.childName,
+                          tagCode: scan.tagCode || '',
+                          locationName: scan.locationName || '',
+                          latitude: scan.latitude != null ? String(scan.latitude) : '',
+                          longitude: scan.longitude != null ? String(scan.longitude) : '',
+                          accuracy: scan.accuracy != null ? String(scan.accuracy) : '',
+                          createdAt: scan.createdAt,
+                        },
+                      })
+                    }
+                    style={[
+                      styles.scanRow,
+                      idx < recentScans.length - 1 && styles.scanBorder,
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.scanIconBox,
+                        { backgroundColor: hasCoords ? colors.dangerSoft : colors.primarySoft },
+                      ]}
+                    >
+                      <Ionicons
+                        name={hasCoords ? 'location' : 'qr-code'}
+                        size={19}
+                        color={hasCoords ? colors.danger : colors.primary}
                       />
                     </View>
-                    <Text style={styles.notifMsg} numberOfLines={2}>
-                      {item.message}
-                    </Text>
-                    <Text style={styles.notifDate}>
-                      {new Date(item.createdAt).toLocaleString()}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </Card>
+
+                    <View style={styles.scanInfo}>
+                      <View style={styles.scanTopRow}>
+                        <Text style={styles.scanChildName} numberOfLines={1}>
+                          {scan.childName}
+                        </Text>
+                        <Text style={styles.scanTime}>
+                          {formatScanTime(scan.createdAt)}
+                        </Text>
+                      </View>
+
+                      <View style={styles.scanMetaRow}>
+                        {scan.tagCode ? <Badge label={scan.tagCode} tone="purple" /> : null}
+                        <View style={styles.addressWrap}>
+                          <Ionicons name="navigate-outline" size={12} color={colors.textMuted} />
+                          <Text style={styles.scanAddress} numberOfLines={1}>
+                            {addressText}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           )}
         </View>
       </ScrollView>
@@ -508,11 +617,44 @@ const createStyles = (colors: ThemeColors, isDark: boolean) => ({
   },
   sectionTitle: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
   seeAll: { fontSize: 13, fontWeight: '700' as const, color: colors.primary },
-  emptyText: { fontSize: 13, color: colors.textMuted, textAlign: 'center' as const, paddingVertical: 14 },
-  notifRow: { paddingVertical: 12 },
-  notifBorder: { borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
-  notifTop: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const, gap: 8 },
-  notifTitle: { fontSize: 14, fontWeight: '700' as const, color: colors.text, flex: 1 },
-  notifMsg: { fontSize: 13, color: colors.textBody, marginTop: 4, lineHeight: 18 },
-  notifDate: { fontSize: 11, color: colors.textLight, marginTop: 4 },
+  activityList: { marginHorizontal: -16 },
+  scanRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+  },
+  scanBorder: { borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  scanIconBox: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexShrink: 0,
+  },
+  scanInfo: { flex: 1, minWidth: 0 },
+  scanTopRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: 8,
+  },
+  scanChildName: { fontSize: 15, fontWeight: '800' as const, color: colors.text, flex: 1 },
+  scanTime: { fontSize: 11, fontWeight: '600' as const, color: colors.textLight },
+  scanMetaRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+    marginTop: 5,
+  },
+  addressWrap: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 4,
+    flex: 1,
+    minWidth: 0,
+  },
+  scanAddress: { fontSize: 12, color: colors.textMuted, flex: 1 },
 });

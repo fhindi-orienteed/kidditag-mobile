@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, TouchableOpacity, View } from 'react-native';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import {
+  ActivityIndicator,
+  Platform,
+  Text,
+  TouchableOpacity,
+  TurboModuleRegistry,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,8 +23,8 @@ type GoogleSignInModule = typeof import('@react-native-google-signin/google-sign
 
 function loadNativeGoogleSignIn(): GoogleSignInModule | null {
   if (Platform.OS === 'web') return null;
-  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
-    // Native Google Sign-In module is not bundled inside Expo Go
+  // Safely check TurboModuleRegistry before requiring, so Expo Go / older builds never throw
+  if (!TurboModuleRegistry.get('RNGoogleSignin')) {
     return null;
   }
   try {

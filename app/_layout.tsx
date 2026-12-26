@@ -111,6 +111,8 @@ function RootNavigator() {
     const inAllowedAuthedScreen =
       inTabs ||
       firstSegment === 'notifications' ||
+      firstSegment === 'activity' ||
+      firstSegment === 'scan-details' ||
       firstSegment === 'children' ||
       firstSegment === 'settings' ||
       inOnboarding;
@@ -156,6 +158,8 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="children/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen name="activity" options={{ headerShown: false }} />
+        <Stack.Screen name="scan-details" options={{ headerShown: false }} />
         <Stack.Screen name="settings/account" options={{ headerShown: false }} />
         <Stack.Screen name="settings/profile" options={{ headerShown: false }} />
         <Stack.Screen name="settings/change-password" options={{ headerShown: false }} />

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -25,10 +25,22 @@ export default function LoginScreen() {
   const styles = useThemedStyles(createStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [otpCode, setOtpCode] = useState('');
+  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [focusedOtpIdx, setFocusedOtpIdx] = useState<number>(0);
+  const otpRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>([]);
   const [tempToken, setTempToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const otpCode = otpDigits.join('');
+
+  useEffect(() => {
+    if (tempToken) {
+      setOtpDigits(['', '', '', '', '', '']);
+      setFocusedOtpIdx(0);
+      setTimeout(() => otpRefs.current[0]?.focus(), 120);
+    }
+  }, [tempToken]);
 
   const handleLogin = async () => {
     if (!email.trim() || !password) {
@@ -49,19 +61,60 @@ export default function LoginScreen() {
     }
   };
 
-  const handleVerify2FA = async () => {
-    if (!tempToken || otpCode.trim().length < 6) {
+  const handleVerify2FA = async (codeOverride?: string) => {
+    const code = (codeOverride ?? otpCode).trim();
+    if (!tempToken || code.length < 6) {
       setError(t('errInvalidOtp'));
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      await verify2FA(tempToken, otpCode);
+      await verify2FA(tempToken, code);
     } catch (err: any) {
       setError(err.message || 'Invalid verification code.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOtpChange = (index: number, value: string) => {
+    const cleaned = value.replace(/[^0-9]/g, '');
+    setError(null);
+
+    // Handle full/multi-digit paste or OTP autofill
+    if (cleaned.length > 1) {
+      const next = [...otpDigits];
+      const chars = cleaned.slice(0, 6).split('');
+      chars.forEach((ch, idx) => {
+        next[idx] = ch;
+      });
+      setOtpDigits(next);
+      const nextFocus = Math.min(chars.length, 5);
+      otpRefs.current[nextFocus]?.focus();
+      if (next.every((d) => d.length === 1)) {
+        handleVerify2FA(next.join(''));
+      }
+      return;
+    }
+
+    const next = [...otpDigits];
+    next[index] = cleaned;
+    setOtpDigits(next);
+
+    if (cleaned && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    } else if (cleaned && index === 5 && next.every((d) => d.length === 1)) {
+      handleVerify2FA(next.join(''));
+    }
+  };
+
+  const handleOtpKeyPress = (index: number, key: string) => {
+    if (key === 'Backspace' && !otpDigits[index] && index > 0) {
+      const next = [...otpDigits];
+      next[index - 1] = '';
+      setOtpDigits(next);
+      otpRefs.current[index - 1]?.focus();
     }
   };
 
@@ -88,23 +141,48 @@ export default function LoginScreen() {
                 <Text style={[styles.title, textAlignStyle]}>{t('twoFactorTitle')}</Text>
                 <Text style={[styles.subtitle, textAlignStyle]}>{t('twoFactorSubtitle')}</Text>
 
-                <InputField
-                  label={t('sixDigitCode')}
-                  value={otpCode}
-                  onChangeText={(val) => setOtpCode(val.replace(/[^0-9]/g, '').slice(0, 6))}
-                  keyboardType="number-pad"
-                  placeholder="000000"
-                  maxLength={6}
-                />
+                <Text style={[styles.otpLabel, textAlignStyle]}>{t('sixDigitCode')}</Text>
+                <View style={styles.otpRow}>
+                  {otpDigits.map((digit, idx) => {
+                    const isFocused = focusedOtpIdx === idx;
+                    const isFilled = digit.length > 0;
+                    return (
+                      <TextInput
+                        key={idx}
+                        ref={(el) => {
+                          otpRefs.current[idx] = el;
+                        }}
+                        value={digit}
+                        onChangeText={(val) => handleOtpChange(idx, val)}
+                        onKeyPress={({ nativeEvent }) => handleOtpKeyPress(idx, nativeEvent.key)}
+                        onFocus={() => setFocusedOtpIdx(idx)}
+                        keyboardType="number-pad"
+                        textContentType="oneTimeCode"
+                        autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                        maxLength={6}
+                        selectTextOnFocus
+                        style={[
+                          styles.otpBox,
+                          isFilled && styles.otpBoxFilled,
+                          isFocused && styles.otpBoxFocused,
+                        ]}
+                      />
+                    );
+                  })}
+                </View>
 
                 {error ? <Text style={[styles.errorBanner, textAlignStyle]}>{error}</Text> : null}
 
-                <PrimaryButton title={t('verifyAndSignIn')} onPress={handleVerify2FA} loading={loading} />
+                <PrimaryButton
+                  title={t('verifyAndSignIn')}
+                  onPress={() => handleVerify2FA()}
+                  loading={loading}
+                />
 
                 <TouchableOpacity
                   onPress={() => {
                     setTempToken(null);
-                    setOtpCode('');
+                    setOtpDigits(['', '', '', '', '', '']);
                     setError(null);
                   }}
                   style={styles.backLink}
@@ -203,6 +281,33 @@ const createStyles = (colors: ThemeColors) => ({
   form: { width: '100%' as const },
   title: { fontSize: 22, fontWeight: '800' as const, color: colors.text, marginBottom: 6 },
   subtitle: { fontSize: 14, color: colors.textMuted, marginBottom: 20, lineHeight: 20 },
+  otpLabel: { fontSize: 13, fontWeight: '600' as const, color: colors.text, marginBottom: 10 },
+  otpRow: {
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    gap: 8,
+    marginBottom: 18,
+    direction: 'ltr' as const,
+  },
+  otpBox: {
+    flex: 1,
+    height: 54,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    textAlign: 'center' as const,
+    fontSize: 22,
+    fontWeight: '800' as const,
+    color: colors.text,
+  },
+  otpBoxFilled: {
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.primarySoft,
+  },
+  otpBoxFocused: {
+    borderColor: colors.primary,
+  },
   forgotRow: { alignItems: 'flex-end' as const, marginTop: -6, marginBottom: 16 },
   errorBanner: {
     color: colors.danger,
