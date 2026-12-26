@@ -30,7 +30,7 @@
       "package": "app.kidditag.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#582be8"
+        "backgroundColor": "#52209d"
       },
       "permissions": [
         "POST_NOTIFICATIONS"
