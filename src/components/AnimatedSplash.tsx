@@ -106,7 +106,7 @@ export function AnimatedSplash({ ready }: AnimatedSplashProps) {
     d2.start();
     d3.start();
 
-    const timer = setTimeout(() => setMinTimeElapsed(true), 1500);
+    const timer = setTimeout(() => setMinTimeElapsed(true), 3000);
 
     return () => {
       clearTimeout(timer);
