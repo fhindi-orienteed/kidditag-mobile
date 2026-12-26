@@ -13,14 +13,16 @@ import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
-import { Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { useThemedStyles } from '../../src/context/ThemeContext';
+import { InputField, PrimaryButton } from '../../src/components/UI';
 import { GoogleSignInButton } from '../../src/components/GoogleSignInButton';
 import { LanguageSwitcher } from '../../src/components/LanguageSwitcher';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export default function LoginScreen() {
   const { login, verify2FA } = useAuth();
   const { t, isRtl } = useLanguage();
+  const styles = useThemedStyles(createStyles);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
@@ -77,10 +79,10 @@ export default function LoginScreen() {
 
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.brandRow}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} resizeMode="contain" />
+            <Image source={require('../../assets/splash-logo.png')} style={styles.logo} resizeMode="contain" />
           </View>
 
-          <Card style={styles.card}>
+          <View style={styles.form}>
             {tempToken ? (
               <>
                 <Text style={[styles.title, textAlignStyle]}>{t('twoFactorTitle')}</Text>
@@ -169,49 +171,49 @@ export default function LoginScreen() {
                 </View>
               </>
             )}
-          </Card>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  safe: { flex: 1, backgroundColor: colors.bg },
   topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'flex-end' as const,
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 4,
   },
   topBarRtl: {
-    justifyContent: 'flex-start',
+    justifyContent: 'flex-start' as const,
   },
   rowReverse: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row-reverse' as const,
   },
   brandRow: {
-    alignItems: 'center',
-    marginBottom: 24,
+    alignItems: 'center' as const,
+    marginBottom: 20,
   },
-  logo: { width: 220, height: 64 },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, paddingTop: 10 },
-  card: { padding: 22 },
-  title: { fontSize: 22, fontWeight: '800', color: Colors.text, marginBottom: 6 },
-  subtitle: { fontSize: 14, color: Colors.textMuted, marginBottom: 20, lineHeight: 20 },
-  forgotRow: { alignItems: 'flex-end', marginTop: -6, marginBottom: 16 },
+  logo: { width: 220, height: 120 },
+  scroll: { flexGrow: 1, justifyContent: 'center' as const, paddingHorizontal: 24, paddingTop: 10, paddingBottom: 32 },
+  form: { width: '100%' as const },
+  title: { fontSize: 22, fontWeight: '800' as const, color: colors.text, marginBottom: 6 },
+  subtitle: { fontSize: 14, color: colors.textMuted, marginBottom: 20, lineHeight: 20 },
+  forgotRow: { alignItems: 'flex-end' as const, marginTop: -6, marginBottom: 16 },
   errorBanner: {
-    color: Colors.danger,
-    backgroundColor: Colors.dangerSoft,
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
     padding: 10,
     borderRadius: 10,
     fontSize: 13,
     marginBottom: 14,
   },
-  footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
-  footerText: { fontSize: 14, color: Colors.textMuted },
-  linkText: { fontSize: 14, fontWeight: '700', color: Colors.primary },
-  backLink: { alignItems: 'center', marginTop: 16 },
+  footerRow: { flexDirection: 'row' as const, justifyContent: 'center' as const, marginTop: 18 },
+  footerText: { fontSize: 14, color: colors.textMuted },
+  linkText: { fontSize: 14, fontWeight: '700' as const, color: colors.primary },
+  backLink: { alignItems: 'center' as const, marginTop: 16 },
 });

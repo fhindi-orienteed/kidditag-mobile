@@ -16,9 +16,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { StatusBar } from 'expo-status-bar';
 import { useLanguage } from '../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../src/context/ThemeContext';
 import { LanguageSwitcher } from '../src/components/LanguageSwitcher';
 import { PrimaryButton } from '../src/components/UI';
-import { Colors, Radii } from '../src/theme';
+import { Radii, ThemeColors } from '../src/theme';
 
 export const ONBOARDING_STORAGE_KEY = 'kidditag_onboarding_done';
 
@@ -37,52 +38,57 @@ interface OnboardingSlide {
   accentColor: string;
 }
 
-const SLIDES: OnboardingSlide[] = [
-  {
-    id: '1',
-    badgeKey: 'onb1Badge',
-    titleKey: 'onb1Title',
-    descKey: 'onb1Desc',
-    icon: 'qr-code-outline',
-    accentIcon: 'shield-checkmark',
-    primaryColor: Colors.primary,
-    softColor: Colors.primarySoft,
-    borderColor: Colors.primaryBorder,
-    accentColor: Colors.green,
-  },
-  {
-    id: '2',
-    badgeKey: 'onb2Badge',
-    titleKey: 'onb2Title',
-    descKey: 'onb2Desc',
-    icon: 'location-outline',
-    accentIcon: 'notifications',
-    primaryColor: Colors.green,
-    softColor: Colors.greenSoft,
-    borderColor: Colors.greenBorder,
-    accentColor: Colors.primary,
-  },
-  {
-    id: '3',
-    badgeKey: 'onb3Badge',
-    titleKey: 'onb3Title',
-    descKey: 'onb3Desc',
-    icon: 'heart-outline',
-    accentIcon: 'lock-closed',
-    primaryColor: Colors.primary,
-    softColor: Colors.primarySoft,
-    borderColor: Colors.primaryBorder,
-    accentColor: Colors.green,
-  },
-];
+function getSlides(colors: ThemeColors): OnboardingSlide[] {
+  return [
+    {
+      id: '1',
+      badgeKey: 'onb1Badge',
+      titleKey: 'onb1Title',
+      descKey: 'onb1Desc',
+      icon: 'qr-code-outline',
+      accentIcon: 'shield-checkmark',
+      primaryColor: colors.primary,
+      softColor: colors.primarySoft,
+      borderColor: colors.primaryBorder,
+      accentColor: colors.green,
+    },
+    {
+      id: '2',
+      badgeKey: 'onb2Badge',
+      titleKey: 'onb2Title',
+      descKey: 'onb2Desc',
+      icon: 'location-outline',
+      accentIcon: 'notifications',
+      primaryColor: colors.green,
+      softColor: colors.greenSoft,
+      borderColor: colors.greenBorder,
+      accentColor: colors.primary,
+    },
+    {
+      id: '3',
+      badgeKey: 'onb3Badge',
+      titleKey: 'onb3Title',
+      descKey: 'onb3Desc',
+      icon: 'heart-outline',
+      accentIcon: 'lock-closed',
+      primaryColor: colors.primary,
+      softColor: colors.primarySoft,
+      borderColor: colors.primaryBorder,
+      accentColor: colors.green,
+    },
+  ];
+}
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const { t, isRtl } = useLanguage();
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const slides = getSlides(colors);
   const flatListRef = useRef<FlatList<OnboardingSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const isLastSlide = activeIndex === SLIDES.length - 1;
+  const isLastSlide = activeIndex === slides.length - 1;
 
   const finishOnboarding = async (target: '/(auth)/login' | '/(auth)/register' = '/(auth)/login') => {
     try {
@@ -105,14 +111,14 @@ export default function OnboardingScreen() {
 
   const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const idx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-    if (idx >= 0 && idx < SLIDES.length) {
+    if (idx >= 0 && idx < slides.length) {
       setActiveIndex(idx);
     }
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? 'light' : 'dark'} />
 
       {/* Top Bar: Logo + Language Switcher */}
       <View style={[styles.topBar, isRtl && styles.rowReverse]}>
@@ -123,7 +129,7 @@ export default function OnboardingScreen() {
       {/* 3 Swipeable Slides */}
       <FlatList
         ref={flatListRef}
-        data={SLIDES}
+        data={slides}
         keyExtractor={(item) => item.id}
         horizontal
         pagingEnabled
@@ -177,7 +183,7 @@ export default function OnboardingScreen() {
       {/* Footer: Pagination Dots & CTA Buttons */}
       <View style={styles.footer}>
         <View style={styles.dotsRow}>
-          {SLIDES.map((s, idx) => {
+          {slides.map((s, idx) => {
             const active = idx === activeIndex;
             return (
               <View
@@ -213,26 +219,26 @@ export default function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => ({
   safe: {
     flex: 1,
-    backgroundColor: Colors.bg,
+    backgroundColor: colors.bg,
   },
   topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 6,
   },
   topRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 10,
   },
   rowReverse: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row-reverse' as const,
   },
   logo: {
     width: 126,
@@ -244,54 +250,54 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textMuted,
+    fontWeight: '700' as const,
+    color: colors.textMuted,
   },
   slide: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 28,
   },
   illustrationWrap: {
     marginBottom: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   outerRing: {
     width: 210,
     height: 210,
     borderRadius: 105,
     borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    position: 'relative' as const,
   },
   innerCircle: {
     width: 136,
     height: 136,
     borderRadius: 68,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.primary,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    shadowColor: colors.primary,
     shadowOpacity: 0.25,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
   floatingBadge: {
-    position: 'absolute',
+    position: 'absolute' as const,
     bottom: 14,
     right: 14,
     width: 48,
     height: 48,
     borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     borderWidth: 4,
-    borderColor: Colors.bg,
-    shadowColor: '#140d3a',
-    shadowOpacity: 0.16,
+    borderColor: colors.bg,
+    shadowColor: '#000000',
+    shadowOpacity: 0.2,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
@@ -305,21 +311,21 @@ const styles = StyleSheet.create({
   },
   pillText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '800' as const,
     letterSpacing: 0.8,
   },
   title: {
     fontSize: 25,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '800' as const,
+    color: colors.text,
+    textAlign: 'center' as const,
     lineHeight: 32,
     marginBottom: 12,
   },
   desc: {
     fontSize: 15,
-    color: Colors.textBody,
-    textAlign: 'center',
+    color: colors.textBody,
+    textAlign: 'center' as const,
     lineHeight: 23,
     maxWidth: 330,
   },
@@ -329,9 +335,9 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 8,
     marginBottom: 22,
   },
@@ -341,23 +347,23 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 26,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   dotInactive: {
     width: 8,
-    backgroundColor: Colors.primaryBorder,
+    backgroundColor: colors.primaryBorder,
   },
   ctaBtn: {
-    width: '100%',
+    width: '100%' as const,
   },
   secondaryAction: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
     paddingVertical: 14,
   },
   secondaryText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.primary,
+    fontWeight: '700' as const,
+    color: colors.primary,
   },
   secondarySpacer: {
     height: 46,

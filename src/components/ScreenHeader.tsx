@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 import { Colors, Radii } from '../theme';
 
 interface ScreenHeaderProps {
@@ -30,9 +31,18 @@ export function ScreenHeader({
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { isRtl } = useLanguage();
+  const { isDark } = useTheme();
 
   return (
-    <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 10 }]}>
+    <View
+      style={[
+        styles.header,
+        {
+          paddingTop: Math.max(insets.top, 16) + 10,
+          backgroundColor: isDark ? '#3a1fa8' : Colors.primary,
+        },
+      ]}
+    >
       <StatusBar style="light" />
       <View style={styles.decorLarge} />
       <View style={styles.decorSmall} />

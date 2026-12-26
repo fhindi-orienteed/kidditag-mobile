@@ -17,10 +17,11 @@ import {
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { WEB_BASE_URL, unwrapData } from '../../src/services/api';
 import { Badge, Card, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors, Radii } from '../../src/theme';
+import { Radii, ThemeColors } from '../../src/theme';
 import type {
   ChildProfile,
   ChildTagSummary,
@@ -49,6 +50,8 @@ export default function ChildDetailsScreen() {
   const childId = Number(id);
   const router = useRouter();
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [child, setChild] = useState<ChildProfile | null>(null);
   const [scans, setScans] = useState<TagScanRecord[]>([]);
@@ -308,7 +311,7 @@ export default function ChildDetailsScreen() {
       <View style={styles.container}>
         <ScreenHeader title={t('childDetailsTitle')} showBack />
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       </View>
     );
@@ -370,7 +373,7 @@ export default function ChildDetailsScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={styles.content}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
         }
       >
         {/* Summary & Quick Actions Card */}
@@ -394,35 +397,35 @@ export default function ChildDetailsScreen() {
 
           <View style={styles.quickActionsRow}>
             <TouchableOpacity
-              style={[styles.quickActionBtn, { backgroundColor: Colors.primarySoft, borderColor: Colors.primaryBorder }]}
+              style={[styles.quickActionBtn, { backgroundColor: colors.primarySoft, borderColor: colors.primaryBorder }]}
               onPress={openEditModal}
               accessibilityLabel={t('editAction')}
             >
-              <Ionicons name="create-outline" size={20} color={Colors.primary} />
+              <Ionicons name="create-outline" size={20} color={colors.primary} />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.quickActionBtn, { backgroundColor: Colors.greenSoft, borderColor: Colors.greenBorder }]}
+              style={[styles.quickActionBtn, { backgroundColor: colors.greenSoft, borderColor: colors.greenBorder }]}
               onPress={() => setTagModalVisible(true)}
               accessibilityLabel={t('linkTagBtn')}
             >
-              <Ionicons name="qr-code-outline" size={20} color={Colors.green} />
+              <Ionicons name="qr-code-outline" size={20} color={colors.green} />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.quickActionBtn, { backgroundColor: Colors.blueSoft, borderColor: Colors.border }]}
+              style={[styles.quickActionBtn, { backgroundColor: colors.blueSoft, borderColor: colors.border }]}
               onPress={handleShareAccessCode}
               accessibilityLabel={t('shareAccess')}
             >
-              <Ionicons name="share-social-outline" size={20} color={Colors.blue} />
+              <Ionicons name="share-social-outline" size={20} color={colors.blue} />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.quickActionBtn, { backgroundColor: Colors.dangerSoft, borderColor: Colors.dangerBorder }]}
+              style={[styles.quickActionBtn, { backgroundColor: colors.dangerSoft, borderColor: colors.dangerBorder }]}
               onPress={handleDeleteChild}
               accessibilityLabel={t('deleteChildTitle')}
             >
-              <Ionicons name="trash-outline" size={20} color={Colors.danger} />
+              <Ionicons name="trash-outline" size={20} color={colors.danger} />
             </TouchableOpacity>
           </View>
         </Card>
@@ -435,7 +438,7 @@ export default function ChildDetailsScreen() {
             style={styles.sectionIconBtn}
             accessibilityLabel={t('editAction')}
           >
-            <Ionicons name="create-outline" size={17} color={Colors.primary} />
+            <Ionicons name="create-outline" size={17} color={colors.primary} />
           </TouchableOpacity>
         </View>
         <Card style={styles.sectionCard}>
@@ -487,7 +490,7 @@ export default function ChildDetailsScreen() {
             style={styles.sectionIconBtn}
             accessibilityLabel={t('linkTagBtn')}
           >
-            <Ionicons name="add" size={19} color={Colors.primary} />
+            <Ionicons name="add" size={19} color={colors.primary} />
           </TouchableOpacity>
         </View>
         <Card style={styles.sectionCard}>
@@ -501,7 +504,7 @@ export default function ChildDetailsScreen() {
               >
                 <View style={styles.tagTopRow}>
                   <View style={styles.tagIconBox}>
-                    <Ionicons name="qr-code" size={20} color={Colors.primary} />
+                    <Ionicons name="qr-code" size={20} color={colors.primary} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.itemTitle}>{tag.tagCode}</Text>
@@ -522,7 +525,7 @@ export default function ChildDetailsScreen() {
                     <Switch
                       value={tag.isActive}
                       onValueChange={() => handleToggleTagActive(tag)}
-                      trackColor={{ true: Colors.primary, false: Colors.border }}
+                      trackColor={{ true: colors.primary, false: colors.border }}
                     />
                   </View>
 
@@ -531,19 +534,19 @@ export default function ChildDetailsScreen() {
                       onPress={() => Linking.openURL(`${WEB_BASE_URL}/scan/${tag.tagCode}`)}
                       style={styles.smallIconBtn}
                     >
-                      <Ionicons name="open-outline" size={18} color={Colors.primary} />
+                      <Ionicons name="open-outline" size={18} color={colors.primary} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => handleShareTag(tag)}
                       style={styles.smallIconBtn}
                     >
-                      <Ionicons name="share-outline" size={18} color={Colors.blue} />
+                      <Ionicons name="share-outline" size={18} color={colors.blue} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => handleDeleteTag(tag)}
                       style={styles.smallIconBtn}
                     >
-                      <Ionicons name="trash-outline" size={18} color={Colors.danger} />
+                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -562,7 +565,7 @@ export default function ChildDetailsScreen() {
             style={styles.sectionIconBtn}
             accessibilityLabel={t('manageLinksBtn')}
           >
-            <Ionicons name="options-outline" size={17} color={Colors.primary} />
+            <Ionicons name="options-outline" size={17} color={colors.primary} />
           </TouchableOpacity>
         </View>
         <Card style={styles.sectionCard}>
@@ -600,7 +603,7 @@ export default function ChildDetailsScreen() {
                       onPress={() => Linking.openURL(`tel:${contact.phoneNumber}`)}
                       style={styles.callBtn}
                     >
-                      <Ionicons name="call" size={18} color={Colors.green} />
+                      <Ionicons name="call" size={18} color={colors.green} />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -625,8 +628,8 @@ export default function ChildDetailsScreen() {
                   key={scan.id}
                   style={[styles.contactRow, idx < scans.length - 1 && styles.itemBorder]}
                 >
-                  <View style={[styles.tagIconBox, { backgroundColor: Colors.dangerSoft }]}>
-                    <Ionicons name="location" size={19} color={Colors.danger} />
+                  <View style={[styles.tagIconBox, { backgroundColor: colors.dangerSoft }]}>
+                    <Ionicons name="location" size={19} color={colors.danger} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.itemTitle}>
@@ -650,7 +653,7 @@ export default function ChildDetailsScreen() {
                       style={styles.sectionIconBtn}
                       accessibilityLabel={t('openMap')}
                     >
-                      <Ionicons name="navigate" size={16} color={Colors.primary} />
+                      <Ionicons name="navigate" size={16} color={colors.primary} />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -666,7 +669,7 @@ export default function ChildDetailsScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{t('editChildProfile')}</Text>
             <TouchableOpacity onPress={() => setEditModalVisible(false)}>
-              <Ionicons name="close" size={24} color={Colors.text} />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
@@ -803,7 +806,7 @@ export default function ChildDetailsScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{t('activateSmartTag')}</Text>
             <TouchableOpacity onPress={() => setTagModalVisible(false)}>
-              <Ionicons name="close" size={24} color={Colors.text} />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
@@ -831,7 +834,7 @@ export default function ChildDetailsScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{t('manageContactsModalTitle')}</Text>
             <TouchableOpacity onPress={() => setContactsModalVisible(false)}>
-              <Ionicons name="close" size={24} color={Colors.text} />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
@@ -855,7 +858,7 @@ export default function ChildDetailsScreen() {
                       <Ionicons
                         name={isSelected ? 'checkbox' : 'square-outline'}
                         size={22}
-                        color={isSelected ? Colors.primary : Colors.textLight}
+                        color={isSelected ? colors.primary : colors.textLight}
                       />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.itemTitle}>{ct.name}</Text>
@@ -871,7 +874,7 @@ export default function ChildDetailsScreen() {
                           setSelectedContacts((prev) => ({ ...prev, [ct.id]: val }))
                         }
                         placeholder={`${t('relationshipLabel')} (e.g. Mother, Father)`}
-                        placeholderTextColor={Colors.textLight}
+                        placeholderTextColor={colors.textLight}
                       />
                     ) : null}
                   </View>
@@ -894,111 +897,111 @@ export default function ChildDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
+  centered: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const, padding: 24 },
   content: { padding: 16, paddingBottom: 40 },
   sectionCard: { marginBottom: 18 },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 14 },
   heroAvatar: {
     width: 68,
     minHeight: 68,
-    alignSelf: 'stretch',
+    alignSelf: 'stretch' as const,
     borderRadius: Radii.lg,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  heroAvatarText: { fontSize: 21, fontWeight: '800', color: Colors.primary },
-  heroName: { fontSize: 19, fontWeight: '800', color: Colors.text },
-  heroMeta: { fontSize: 12, color: Colors.textMuted, marginTop: 3 },
-  heroBadges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  heroAvatarText: { fontSize: 21, fontWeight: '800' as const, color: colors.primary },
+  heroName: { fontSize: 19, fontWeight: '800' as const, color: colors.text },
+  heroMeta: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
+  heroBadges: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 6, marginTop: 8 },
   quickActionsRow: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: 8,
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderSubtle,
+    borderTopColor: colors.borderSubtle,
   },
   quickActionBtn: {
     flex: 1,
     height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     borderRadius: Radii.md,
     borderWidth: 1,
   },
   sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     marginBottom: 8,
     paddingHorizontal: 2,
   },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: Colors.text },
+  sectionTitle: { fontSize: 15, fontWeight: '800' as const, color: colors.text },
   sectionIconBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  infoGrid: { flexDirection: 'row', gap: 12 },
+  infoGrid: { flexDirection: 'row' as const, gap: 12 },
   infoGridItem: { flex: 1 },
   infoBlock: { gap: 4 },
   labelWithBadge: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
   },
-  infoLabel: { fontSize: 12, fontWeight: '700', color: Colors.textMuted },
-  infoValue: { fontSize: 14, color: Colors.text, lineHeight: 20, marginTop: 2 },
+  infoLabel: { fontSize: 12, fontWeight: '700' as const, color: colors.textMuted },
+  infoValue: { fontSize: 14, color: colors.text, lineHeight: 20, marginTop: 2 },
   divider: {
     height: 1,
-    backgroundColor: Colors.borderSubtle,
+    backgroundColor: colors.borderSubtle,
     marginVertical: 12,
   },
   emptySectionText: {
     fontSize: 13,
-    color: Colors.textMuted,
-    textAlign: 'center',
+    color: colors.textMuted,
+    textAlign: 'center' as const,
     paddingVertical: 12,
   },
   itemRow: { paddingVertical: 10 },
-  itemBorder: { borderBottomWidth: 1, borderBottomColor: Colors.borderSubtle },
-  tagTopRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  itemBorder: { borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  tagTopRow: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12 },
   tagIconBox: {
     width: 40,
     height: 40,
     borderRadius: Radii.md,
-    backgroundColor: Colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  itemTitle: { fontSize: 15, fontWeight: '800', color: Colors.text },
-  itemSub: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
+  itemTitle: { fontSize: 15, fontWeight: '800' as const, color: colors.text },
+  itemSub: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   tagActionsBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderSubtle,
+    borderTopColor: colors.borderSubtle,
   },
-  switchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  switchText: { fontSize: 12, fontWeight: '600', color: Colors.textBody },
-  rowIcons: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  switchWrap: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8 },
+  switchText: { fontSize: 12, fontWeight: '600' as const, color: colors.textBody },
+  rowIcons: { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 6 },
   smallIconBtn: { padding: 6 },
   contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 12,
     paddingVertical: 10,
   },
@@ -1006,105 +1009,105 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: Colors.blueSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: colors.blueSoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  contactAvatarText: { fontSize: 14, fontWeight: '800', color: Colors.blue },
+  contactAvatarText: { fontSize: 14, fontWeight: '800' as const, color: colors.blue },
   callBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Colors.greenSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: colors.greenSoft,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   mapPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
-  mapPillText: { fontSize: 12, fontWeight: '700', color: Colors.primary },
-  modalWrap: { flex: 1, backgroundColor: Colors.bg },
+  mapPillText: { fontSize: 12, fontWeight: '700' as const, color: colors.primary },
+  modalWrap: { flex: 1, backgroundColor: colors.bg },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     padding: 18,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: Colors.text },
+  modalTitle: { fontSize: 18, fontWeight: '800' as const, color: colors.text },
   modalBody: { padding: 18, paddingBottom: 40 },
   fieldGroupLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: colors.text,
     marginBottom: 6,
   },
-  optionRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  optionRow: { flexDirection: 'row' as const, gap: 8, marginBottom: 14 },
   optionChip: {
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center' as const,
   },
   optionChipActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
-  optionChipText: { fontSize: 13, fontWeight: '600', color: Colors.textBody },
-  optionChipTextActive: { color: Colors.primary, fontWeight: '700' },
+  optionChipText: { fontSize: 13, fontWeight: '600' as const, color: colors.textBody },
+  optionChipTextActive: { color: colors.primary, fontWeight: '700' as const },
   bloodTypeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     gap: 8,
     marginBottom: 14,
   },
   bloodChip: {
-    width: '22.5%',
+    width: '22.5%' as const,
     paddingVertical: 9,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center' as const,
   },
   linkContactCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     padding: 12,
     marginBottom: 10,
   },
   linkContactCardActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   linkContactHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 10,
   },
   relationshipInput: {
     marginTop: 10,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 13,
-    color: Colors.text,
+    color: colors.text,
   },
 });

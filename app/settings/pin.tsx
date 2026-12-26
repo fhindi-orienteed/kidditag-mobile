@@ -10,8 +10,9 @@ import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export const APP_PIN_STORAGE_KEY = 'kidditag_app_pin';
 
@@ -24,6 +25,8 @@ const KEYPAD_ROWS = [
 export default function SetPinScreen() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [step, setStep] = useState<1 | 2>(1);
   const [firstPin, setFirstPin] = useState('');
@@ -114,7 +117,7 @@ export default function SetPinScreen() {
             <Ionicons
               name={step === 1 ? 'keypad-outline' : 'checkmark-done-outline'}
               size={32}
-              color={Colors.primary}
+              color={colors.primary}
             />
           </View>
           <Text style={styles.title}>
@@ -181,7 +184,7 @@ export default function SetPinScreen() {
                 style={[styles.keyBtn, styles.keyActionBtn]}
                 accessibilityLabel="Back to step 1"
               >
-                <Ionicons name="refresh-outline" size={24} color={Colors.textMuted} />
+                <Ionicons name="refresh-outline" size={24} color={colors.textMuted} />
               </TouchableOpacity>
             ) : (
               <View style={styles.keyPlaceholder} />
@@ -201,7 +204,7 @@ export default function SetPinScreen() {
               style={[styles.keyBtn, styles.keyActionBtn]}
               accessibilityLabel="Delete digit"
             >
-              <Ionicons name="backspace-outline" size={26} color={Colors.text} />
+              <Ionicons name="backspace-outline" size={26} color={colors.text} />
             </TouchableOpacity>
           </View>
         </View>
@@ -210,37 +213,37 @@ export default function SetPinScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   body: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 24,
     paddingBottom: 24,
   },
   topBlock: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
   },
   iconCircle: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1.5,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: 14,
   },
   title: {
     fontSize: 19,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '800' as const,
+    color: colors.text,
+    textAlign: 'center' as const,
   },
   stepBar: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: 8,
     marginVertical: 25,
   },
@@ -248,18 +251,18 @@ const styles = StyleSheet.create({
     width: 28,
     height: 5,
     borderRadius: 3,
-    backgroundColor: Colors.primaryBorder,
+    backgroundColor: colors.primaryBorder,
   },
   stepPillActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
   },
   dotsSection: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
   },
   dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 18,
   },
   pinDot: {
@@ -267,47 +270,47 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: Colors.primaryBorder,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.surface,
   },
   pinDotFilled: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   pinDotError: {
-    backgroundColor: Colors.danger,
-    borderColor: Colors.danger,
+    backgroundColor: colors.danger,
+    borderColor: colors.danger,
   },
   errorSlot: {
     height: 22,
     marginTop: 10,
-    justifyContent: 'center',
+    justifyContent: 'center' as const,
   },
   errorText: {
-    color: Colors.danger,
+    color: colors.danger,
     fontSize: 13,
-    fontWeight: '600',
-    textAlign: 'center',
+    fontWeight: '600' as const,
+    textAlign: 'center' as const,
   },
   keypad: {
     gap: 14,
   },
   keypadRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'center' as const,
     gap: 24,
   },
   keyBtn: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#140d3a',
-    shadowOpacity: 0.04,
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
@@ -324,7 +327,7 @@ const styles = StyleSheet.create({
   },
   keyText: {
     fontSize: 26,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
   },
 });

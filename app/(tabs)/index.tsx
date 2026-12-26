@@ -13,14 +13,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, Card, EmptyState } from '../../src/components/UI';
-import { Colors, Radii } from '../../src/theme';
+import { Radii, ThemeColors } from '../../src/theme';
 import type { AccountNotification, ChildProfile, EmergencyContact, SmartTag } from '../../src/types';
 
 export default function OverviewScreen() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
@@ -95,7 +98,7 @@ export default function OverviewScreen() {
             refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor="#ffffff"
-            colors={[Colors.primary]}
+            colors={[colors.primary]}
           />
         }
       >
@@ -189,7 +192,7 @@ export default function OverviewScreen() {
                 label: t('tabChildren'),
                 value: counts.children,
                 icon: 'people' as const,
-                bg: Colors.primary,
+                bg: isDark ? '#5433d6' : colors.primary,
                 route: '/(tabs)/children' as const,
               },
               {
@@ -197,7 +200,7 @@ export default function OverviewScreen() {
                 label: t('tabTags'),
                 value: counts.tags,
                 icon: 'qr-code' as const,
-                bg: Colors.green,
+                bg: isDark ? '#0e8f5b' : colors.green,
                 route: '/(tabs)/tags' as const,
               },
               {
@@ -292,20 +295,20 @@ export default function OverviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors, isDark: boolean) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { paddingBottom: 32 },
   hero: {
-    backgroundColor: Colors.primary,
+    backgroundColor: isDark ? '#3a1fa8' : colors.primary,
     paddingHorizontal: 20,
     paddingBottom: 24,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
-    overflow: 'hidden',
-    position: 'relative',
+    overflow: 'hidden' as const,
+    position: 'relative' as const,
   },
   decorCircleLarge: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 210,
     height: 210,
     borderRadius: 105,
@@ -314,7 +317,7 @@ const styles = StyleSheet.create({
     right: -45,
   },
   decorCircleSmall: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 130,
     height: 130,
     borderRadius: 65,
@@ -323,14 +326,14 @@ const styles = StyleSheet.create({
     left: -25,
   },
   heroTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     gap: 12,
   },
   profileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 12,
     flex: 1,
   },
@@ -341,22 +344,22 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.4)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   avatarText: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '800' as const,
   },
   greetingSub: {
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.78)',
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   greetingName: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '800' as const,
     color: '#ffffff',
     marginTop: 1,
   },
@@ -367,12 +370,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    position: 'relative' as const,
   },
   bellBadge: {
-    position: 'absolute',
+    position: 'absolute' as const,
     top: -3,
     right: -3,
     minWidth: 18,
@@ -380,22 +383,22 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     backgroundColor: '#ef4444',
     borderWidth: 2,
-    borderColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: isDark ? '#3a1fa8' : colors.primary,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 3,
   },
   bellBadgeText: {
     color: '#ffffff',
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '800' as const,
   },
   shieldPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 6,
     marginTop: 18,
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-start' as const,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.2)',
@@ -407,23 +410,23 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: Colors.green,
+    backgroundColor: colors.green,
   },
   shieldText: {
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   quickRow: {
-    flexDirection: 'row',
+    flexDirection: 'row' as const,
     gap: 10,
     marginTop: 16,
   },
   quickBtn: {
     flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 6,
     paddingVertical: 10,
     borderRadius: Radii.md,
@@ -434,36 +437,36 @@ const styles = StyleSheet.create({
   quickBtnText: {
     color: '#ffffff',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   body: {
     paddingHorizontal: 16,
     paddingTop: 18,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
+    justifyContent: 'space-between' as const,
     rowGap: 12,
     marginBottom: 24,
   },
-  statTouch: { width: '48.2%' },
+  statTouch: { width: '48.2%' as const },
   statCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 11,
     paddingVertical: 13,
     paddingHorizontal: 13,
     borderRadius: Radii.lg,
-    overflow: 'hidden',
-    position: 'relative',
+    overflow: 'hidden' as const,
+    position: 'relative' as const,
     shadowOpacity: 0.2,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
   statBubbleLarge: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 68,
     height: 68,
     borderRadius: 34,
@@ -472,7 +475,7 @@ const styles = StyleSheet.create({
     right: -18,
   },
   statBubbleSmall: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -487,29 +490,29 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     flexShrink: 0,
   },
   statTextWrap: {
     flex: 1,
     minWidth: 0,
   },
-  statNumber: { fontSize: 21, fontWeight: '800', color: '#ffffff', lineHeight: 24 },
-  statLabel: { fontSize: 12, color: 'rgba(255, 255, 255, 0.9)', fontWeight: '600', marginTop: 1 },
+  statNumber: { fontSize: 21, fontWeight: '800' as const, color: '#ffffff', lineHeight: 24 },
+  statLabel: { fontSize: 12, color: 'rgba(255, 255, 255, 0.9)', fontWeight: '600' as const, marginTop: 1 },
   sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     marginBottom: 10,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '800', color: Colors.text },
-  seeAll: { fontSize: 13, fontWeight: '700', color: Colors.primary },
-  emptyText: { fontSize: 13, color: Colors.textMuted, textAlign: 'center', paddingVertical: 14 },
+  sectionTitle: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
+  seeAll: { fontSize: 13, fontWeight: '700' as const, color: colors.primary },
+  emptyText: { fontSize: 13, color: colors.textMuted, textAlign: 'center' as const, paddingVertical: 14 },
   notifRow: { paddingVertical: 12 },
-  notifBorder: { borderBottomWidth: 1, borderBottomColor: Colors.borderSubtle },
-  notifTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  notifTitle: { fontSize: 14, fontWeight: '700', color: Colors.text, flex: 1 },
-  notifMsg: { fontSize: 13, color: Colors.textBody, marginTop: 4, lineHeight: 18 },
-  notifDate: { fontSize: 11, color: Colors.textLight, marginTop: 4 },
+  notifBorder: { borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  notifTop: { flexDirection: 'row' as const, justifyContent: 'space-between' as const, alignItems: 'center' as const, gap: 8 },
+  notifTitle: { fontSize: 14, fontWeight: '700' as const, color: colors.text, flex: 1 },
+  notifMsg: { fontSize: 13, color: colors.textBody, marginTop: 4, lineHeight: 18 },
+  notifDate: { fontSize: 11, color: colors.textLight, marginTop: 4 },
 });

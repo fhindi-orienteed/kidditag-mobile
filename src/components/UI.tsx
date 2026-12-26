@@ -11,9 +11,11 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Radii } from '../theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { Radii, ThemeColors } from '../theme';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const styles = useThemedStyles(createStyles);
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
@@ -32,13 +34,15 @@ export function PrimaryButton({
   variant?: 'primary' | 'secondary' | 'danger';
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const bg =
     variant === 'danger'
-      ? Colors.danger
+      ? colors.danger
       : variant === 'secondary'
-        ? Colors.primarySoft
-        : Colors.primary;
-  const textColor = variant === 'secondary' ? Colors.primary : '#ffffff';
+        ? colors.primarySoft
+        : colors.primary;
+  const textColor = variant === 'secondary' ? colors.primary : '#ffffff';
 
   return (
     <TouchableOpacity
@@ -66,6 +70,8 @@ export function InputField({
   secureTextEntry,
   ...props
 }: TextInputProps & { label: string; error?: string }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [hidden, setHidden] = useState(Boolean(secureTextEntry));
   const isPasswordField = Boolean(secureTextEntry);
 
@@ -74,7 +80,7 @@ export function InputField({
       <Text style={styles.fieldLabel}>{label}</Text>
       <View style={styles.inputContainer}>
         <TextInput
-          placeholderTextColor={Colors.textLight}
+          placeholderTextColor={colors.textLight}
           {...props}
           secureTextEntry={isPasswordField ? hidden : false}
           style={[
@@ -95,7 +101,7 @@ export function InputField({
             <Ionicons
               name={hidden ? 'eye-outline' : 'eye-off-outline'}
               size={20}
-              color={Colors.textMuted}
+              color={colors.textMuted}
             />
           </TouchableOpacity>
         ) : null}
@@ -112,12 +118,14 @@ export function Badge({
   label: string;
   tone?: 'purple' | 'green' | 'red' | 'slate' | 'amber';
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const map = {
-    purple: { bg: Colors.primarySoft, fg: Colors.primary },
-    green: { bg: Colors.greenSoft, fg: Colors.green },
-    red: { bg: Colors.dangerSoft, fg: Colors.danger },
-    amber: { bg: Colors.amberSoft, fg: Colors.amber },
-    slate: { bg: Colors.borderSubtle, fg: Colors.textMuted },
+    purple: { bg: colors.primarySoft, fg: colors.primary },
+    green: { bg: colors.greenSoft, fg: colors.green },
+    red: { bg: colors.dangerSoft, fg: colors.danger },
+    amber: { bg: colors.amberSoft, fg: colors.amber },
+    slate: { bg: colors.borderSubtle, fg: colors.textMuted },
   };
   return (
     <View style={[styles.badge, { backgroundColor: map[tone].bg }]}>
@@ -139,11 +147,13 @@ export function EmptyState({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.emptyWrap}>
       {icon ? (
         <View style={styles.emptyIconCircle}>
-          <Ionicons name={icon} size={30} color={Colors.primary} />
+          <Ionicons name={icon} size={30} color={colors.primary} />
         </View>
       ) : null}
       <Text style={styles.emptyTitle}>{title}</Text>
@@ -159,15 +169,15 @@ export function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => ({
   card: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radii.lg,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#140d3a',
-    shadowOpacity: 0.04,
+    borderColor: colors.border,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
@@ -175,54 +185,54 @@ const styles = StyleSheet.create({
   button: {
     height: 48,
     borderRadius: Radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 18,
   },
   buttonText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   fieldWrap: {
     marginBottom: 14,
   },
   fieldLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: colors.text,
     marginBottom: 6,
   },
   inputContainer: {
-    position: 'relative',
-    justifyContent: 'center',
+    position: 'relative' as const,
+    justifyContent: 'center' as const,
   },
   input: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: Radii.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 15,
-    color: Colors.text,
+    color: colors.text,
   },
   inputWithEye: {
     paddingRight: 44,
   },
   eyeBtn: {
-    position: 'absolute',
+    position: 'absolute' as const,
     right: 12,
     padding: 4,
   },
   inputMultiline: {
     minHeight: 84,
-    textAlignVertical: 'top',
+    textAlignVertical: 'top' as const,
   },
   inputError: {
-    borderColor: Colors.danger,
+    borderColor: colors.danger,
   },
   errorText: {
-    color: Colors.danger,
+    color: colors.danger,
     fontSize: 12,
     marginTop: 4,
   },
@@ -230,15 +240,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
     borderRadius: Radii.pill,
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-start' as const,
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   emptyWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingVertical: 40,
     paddingHorizontal: 24,
   },
@@ -246,24 +256,24 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
     marginBottom: 6,
-    textAlign: 'center',
+    textAlign: 'center' as const,
   },
   emptyDesc: {
     fontSize: 13,
-    color: Colors.textMuted,
-    textAlign: 'center',
+    color: colors.textMuted,
+    textAlign: 'center' as const,
     lineHeight: 19,
   },
 });

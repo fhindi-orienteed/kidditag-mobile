@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { LanguageProvider, useLanguage } from '../src/context/LanguageContext';
+import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 import { ONBOARDING_STORAGE_KEY } from './onboarding';
 import { AnimatedSplash } from '../src/components/AnimatedSplash';
 import { AppLockOverlay } from '../src/components/AppLockOverlay';
@@ -72,6 +73,7 @@ class AppErrorBoundary extends React.Component<
 function RootNavigator() {
   const { token, loading } = useAuth();
   const { isRtl } = useLanguage();
+  const { colors, isDark } = useTheme();
   const segments = useSegments();
   const router = useRouter();
   const rootNavState = useRootNavigationState();
@@ -140,11 +142,12 @@ function RootNavigator() {
   }, [token, navReady, router]);
 
   return (
-    <View style={{ flex: 1, direction: isRtl ? 'rtl' : 'ltr' }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, direction: isRtl ? 'rtl' : 'ltr' }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: Colors.bg },
+          contentStyle: { backgroundColor: colors.bg },
         }}
       >
         <Stack.Screen name="index" />
@@ -170,12 +173,13 @@ export default function RootLayout() {
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
-        <LanguageProvider>
-          <AuthProvider>
-            <StatusBar style="dark" />
-            <RootNavigator />
-          </AuthProvider>
-        </LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </SafeAreaProvider>
     </AppErrorBoundary>
   );
