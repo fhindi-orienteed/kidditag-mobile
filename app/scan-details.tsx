@@ -18,10 +18,10 @@ import { Radii, ThemeColors } from '../src/theme';
 
 function buildMapHtml(lat: number, lng: number, label: string, isDark: boolean): string {
   const safeLabel = label.replace(/[<>"'&]/g, '');
-  const tileUrl = isDark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
   const bg = isDark ? '#0e0b1a' : '#f4f0ff';
+  const darkTileFilter = isDark
+    ? '.leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }'
+    : '';
 
   return `<!DOCTYPE html>
 <html>
@@ -31,6 +31,7 @@ function buildMapHtml(lat: number, lng: number, label: string, isDark: boolean):
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: ${bg}; }
+    ${darkTileFilter}
     .pin-wrap { position: relative; width: 28px; height: 28px; }
     .pin-pulse {
       position: absolute; inset: -10px; border-radius: 50%;
@@ -52,7 +53,7 @@ function buildMapHtml(lat: number, lng: number, label: string, isDark: boolean):
   <div id="map"></div>
   <script>
     var map = L.map('map', { zoomControl: true, attributionControl: false }).setView([${lat}, ${lng}], 15);
-    L.tileLayer('${tileUrl}', { maxZoom: 19 }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
     var icon = L.divIcon({
       className: '',
       html: '<div class="pin-wrap"><div class="pin-pulse"></div><div class="pin-dot"></div></div>',
@@ -136,7 +137,8 @@ export default function ScanDetailsScreen() {
         <View style={styles.mapContainer}>
           {hasCoords ? (
             <WebView
-              source={{ html: mapHtml }}
+              source={{ html: mapHtml, baseUrl: 'https://www.kidditag.app' }}
+              originWhitelist={['*']}
               style={styles.webview}
               javaScriptEnabled
               domStorageEnabled
@@ -236,21 +238,14 @@ export default function ScanDetailsScreen() {
           ) : null}
 
           {/* Action Buttons */}
-          <View style={styles.actions}>
-            {hasCoords ? (
+          {hasCoords ? (
+            <View style={styles.actions}>
               <PrimaryButton
                 title={t('openMap')}
                 onPress={handleOpenExternalMap}
               />
-            ) : null}
-            {childId ? (
-              <PrimaryButton
-                title={t('childDetailsTitle')}
-                variant="secondary"
-                onPress={() => router.push(`/children/${childId}`)}
-              />
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
     </View>
