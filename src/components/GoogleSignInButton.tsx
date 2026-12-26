@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
-import * as Google from 'expo-auth-session/providers/google';
+import { ActivityIndicator, Platform, Text, TouchableOpacity, View } from 'react-native';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { Radii, ThemeColors } from '../theme';
-
-WebBrowser.maybeCompleteAuthSession();
 
 interface GoogleSignInButtonProps {
   label?: string;
@@ -16,67 +13,127 @@ interface GoogleSignInButtonProps {
   onRequires2FA?: (tempToken: string) => void;
 }
 
-interface ConfiguredGoogleButtonProps extends GoogleSignInButtonProps {
-  webClientId?: string;
-  iosClientId?: string;
-  androidClientId?: string;
+type GoogleSignInModule = typeof import('@react-native-google-signin/google-signin');
+
+function loadNativeGoogleSignIn(): GoogleSignInModule | null {
+  if (Platform.OS === 'web') return null;
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    // Native Google Sign-In module is not bundled inside Expo Go
+    return null;
+  }
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('@react-native-google-signin/google-signin') as GoogleSignInModule;
+  } catch {
+    return null;
+  }
 }
 
-function ConfiguredGoogleButton({
+let isConfigured = false;
+
+export function GoogleSignInButton({
   label = 'Continue with Google',
   onError,
   onRequires2FA,
-  webClientId,
-  iosClientId,
-  androidClientId,
-}: ConfiguredGoogleButtonProps) {
+}: GoogleSignInButtonProps) {
   const { loginWithGoogle } = useAuth();
   const { t } = useLanguage();
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [submitting, setSubmitting] = useState(false);
 
-  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
-    clientId: webClientId,
-    webClientId,
-    iosClientId,
-    androidClientId,
-  });
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || undefined;
 
   useEffect(() => {
-    if (!response) return;
-
-    if (response.type === 'success') {
-      const idToken = response.params?.id_token || response.authentication?.idToken;
-      if (!idToken) {
-        onError?.('Google did not return an ID token. Please check your OAuth client configuration.');
-        return;
-      }
-
-      setSubmitting(true);
-      loginWithGoogle(idToken)
-        .then((res) => {
-          if (res.requires2FA && res.tempToken) {
-            onRequires2FA?.(res.tempToken);
-          }
-        })
-        .catch((err: any) => {
-          onError?.(err?.message || 'Google sign in failed.');
-        })
-        .finally(() => {
-          setSubmitting(false);
-        });
-    } else if (response.type === 'error') {
-      onError?.(response.error?.message || 'Google sign in was interrupted.');
+    if (isConfigured) return;
+    const mod = loadNativeGoogleSignIn();
+    if (!mod || !webClientId) return;
+    try {
+      mod.GoogleSignin.configure({
+        webClientId,
+        iosClientId,
+        offlineAccess: false,
+      });
+      isConfigured = true;
+    } catch {
+      // Handled when user taps the button
     }
-  }, [response, loginWithGoogle, onError, onRequires2FA]);
+  }, [webClientId, iosClientId]);
 
   const handlePress = async () => {
     onError?.('');
+
+    const mod = loadNativeGoogleSignIn();
+    if (!mod) {
+      onError?.(
+        'Native Google Sign-In requires a development or production build (not available in Expo Go).'
+      );
+      return;
+    }
+
+    if (!webClientId) {
+      onError?.('Google Sign-In is not configured for this build.');
+      return;
+    }
+
+    if (!isConfigured) {
+      mod.GoogleSignin.configure({
+        webClientId,
+        iosClientId,
+        offlineAccess: false,
+      });
+      isConfigured = true;
+    }
+
+    setSubmitting(true);
     try {
-      await promptAsync();
+      if (Platform.OS === 'android') {
+        await mod.GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      }
+
+      const response = await mod.GoogleSignin.signIn();
+
+      if (mod.isCancelledResponse(response)) {
+        return;
+      }
+
+      if (!mod.isSuccessResponse(response)) {
+        onError?.('Google sign in did not complete. Please try again.');
+        return;
+      }
+
+      let idToken = response.data.idToken;
+      if (!idToken) {
+        const tokens = await mod.GoogleSignin.getTokens();
+        idToken = tokens.idToken;
+      }
+
+      if (!idToken) {
+        onError?.('Google did not return an ID token. Please check your Google OAuth setup.');
+        return;
+      }
+
+      const res = await loginWithGoogle(idToken);
+      if (res.requires2FA && res.tempToken) {
+        onRequires2FA?.(res.tempToken);
+      }
     } catch (err: any) {
-      onError?.(err?.message || 'Could not open Google Sign-In.');
+      if (mod.isErrorWithCode(err)) {
+        if (err.code === mod.statusCodes.SIGN_IN_CANCELLED) {
+          return;
+        }
+        if (err.code === mod.statusCodes.IN_PROGRESS) {
+          return;
+        }
+        if (err.code === mod.statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+          onError?.('Google Play Services is not available or outdated on this device.');
+          return;
+        }
+      }
+      onError?.(err?.message || 'Google sign in failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -91,11 +148,8 @@ function ConfiguredGoogleButton({
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={handlePress}
-        disabled={submitting || !request}
-        style={[
-          styles.googleBtn,
-          (submitting || !request) && { opacity: 0.65 },
-        ]}
+        disabled={submitting}
+        style={[styles.googleBtn, submitting && { opacity: 0.65 }]}
       >
         {submitting ? (
           <ActivityIndicator size="small" color={colors.text} />
@@ -107,57 +161,6 @@ function ConfiguredGoogleButton({
         )}
       </TouchableOpacity>
     </View>
-  );
-}
-
-export function GoogleSignInButton(props: GoogleSignInButtonProps) {
-  const { t } = useLanguage();
-  const styles = useThemedStyles(createStyles);
-
-  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || webClientId;
-  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID || webClientId;
-
-  const isConfigured = Boolean(
-    Platform.OS === 'ios'
-      ? iosClientId
-      : Platform.OS === 'android'
-        ? androidClientId
-        : webClientId
-  );
-
-  // Never invoke Google.useIdTokenAuthRequest when client IDs are missing (prevents standalone crash)
-  if (!isConfigured) {
-    return (
-      <View>
-        <View style={styles.dividerRow}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>{t('or')}</Text>
-          <View style={styles.dividerLine} />
-        </View>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() =>
-            props.onError?.(
-              'Google Sign-In is not configured for this build.'
-            )
-          }
-          style={[styles.googleBtn, { opacity: 0.65 }]}
-        >
-          <Ionicons name="logo-google" size={18} color="#EA4335" />
-          <Text style={styles.googleBtnText}>{props.label || 'Continue with Google'}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  return (
-    <ConfiguredGoogleButton
-      {...props}
-      webClientId={webClientId}
-      iosClientId={iosClientId}
-      androidClientId={androidClientId}
-    />
   );
 }
 
