@@ -17,8 +17,9 @@ import {
   type SupportedLang,
   useLanguage,
 } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors, Radii } from '../../src/theme';
+import { Radii, ThemeColors } from '../../src/theme';
 
 const LANGUAGE_META: Record<SupportedLang, { flag: string; englishName: string }> = {
   en: { flag: '🇬🇧', englishName: 'English' },
@@ -31,6 +32,8 @@ const LANGUAGE_META: Record<SupportedLang, { flag: string; englishName: string }
 export default function SettingsLanguageScreen() {
   const router = useRouter();
   const { currentOption, setLanguage, t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const handleSelectLanguage = (item: MobileLanguageOption) => {
     if (item.code === currentOption.code) return;
@@ -99,7 +102,7 @@ export default function SettingsLanguageScreen() {
               </View>
 
               {isSelected ? (
-                <Ionicons name="checkmark-circle" size={24} color={Colors.primary} />
+                <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
               ) : (
                 <View style={styles.radioEmpty} />
               )}
@@ -111,12 +114,12 @@ export default function SettingsLanguageScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { paddingTop: 8, paddingBottom: 40 },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 14,
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -124,35 +127,35 @@ const styles = StyleSheet.create({
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    borderBottomColor: colors.borderSubtle,
   },
   rowSelected: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   flagWrap: {
     width: 42,
     height: 42,
     borderRadius: Radii.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   flag: {
     fontSize: 22,
   },
   label: {
     fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
   },
   labelSelected: {
-    color: Colors.primary,
+    color: colors.primary,
   },
   subLabel: {
     fontSize: 12,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   radioEmpty: {
@@ -160,6 +163,6 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
 });

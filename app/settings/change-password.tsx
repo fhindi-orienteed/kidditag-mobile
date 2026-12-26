@@ -3,14 +3,17 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api from '../../src/services/api';
 import { InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export default function ChangePasswordScreen() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -60,7 +63,7 @@ export default function ChangePasswordScreen() {
       >
         <View style={styles.iconWrap}>
           <View style={styles.iconCircle}>
-            <Ionicons name="key-outline" size={34} color={Colors.primary} />
+            <Ionicons name="key-outline" size={34} color={colors.primary} />
           </View>
         </View>
 
@@ -96,11 +99,11 @@ export default function ChangePasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 20, paddingBottom: 40 },
   iconWrap: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
     marginTop: 8,
     marginBottom: 24,
   },
@@ -108,10 +111,10 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1.5,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
 });

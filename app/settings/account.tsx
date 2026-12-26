@@ -3,14 +3,16 @@ import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export default function SettingsAccountScreen() {
   const { user, pushStatus, enablePushNotifications, logout } = useAuth();
   const { t } = useLanguage();
+  const styles = useThemedStyles(createStyles);
   const [planName, setPlanName] = useState<string>('free');
   const [planStatus, setPlanStatus] = useState<string>('active');
 
@@ -91,28 +93,28 @@ export default function SettingsAccountScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 20, paddingBottom: 40 },
-  sectionTitle: { fontSize: 15, fontWeight: '800', color: Colors.text, marginBottom: 8 },
+  sectionTitle: { fontSize: 15, fontWeight: '800' as const, color: colors.text, marginBottom: 8 },
   infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    borderBottomColor: colors.borderSubtle,
   },
-  label: { fontSize: 13, fontWeight: '600', color: Colors.textMuted },
-  value: { fontSize: 14, fontWeight: '700', color: Colors.text },
+  label: { fontSize: 13, fontWeight: '600' as const, color: colors.textMuted },
+  value: { fontSize: 14, fontWeight: '700' as const, color: colors.text },
   pushSection: {
     marginTop: 24,
   },
   pushHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     marginBottom: 4,
   },
-  desc: { fontSize: 13, color: Colors.textBody, marginBottom: 14, lineHeight: 19 },
+  desc: { fontSize: 13, color: colors.textBody, marginBottom: 14, lineHeight: 19 },
 });

@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
-import { Colors } from '../theme';
+import { Animated, Easing, Image, Text, View } from 'react-native';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { ThemeColors } from '../theme';
 
 interface AnimatedSplashProps {
   ready: boolean;
 }
 
 export function AnimatedSplash({ ready }: AnimatedSplashProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [visible, setVisible] = useState(true);
   const [minTimeElapsed, setMinTimeElapsed] = useState(false);
 
@@ -206,70 +209,70 @@ export function AnimatedSplash({ ready }: AnimatedSplashProps) {
 
       {/* Bottom 3-dot loader */}
       <View style={styles.dotsRow}>
-        <Animated.View style={[styles.dot, { backgroundColor: Colors.primary, opacity: dot1 }]} />
-        <Animated.View style={[styles.dot, { backgroundColor: Colors.green, opacity: dot2 }]} />
-        <Animated.View style={[styles.dot, { backgroundColor: Colors.primary, opacity: dot3 }]} />
+        <Animated.View style={[styles.dot, { backgroundColor: colors.primary, opacity: dot1 }]} />
+        <Animated.View style={[styles.dot, { backgroundColor: colors.green, opacity: dot2 }]} />
+        <Animated.View style={[styles.dot, { backgroundColor: colors.primary, opacity: dot3 }]} />
       </View>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors, isDark: boolean) => ({
   overlay: {
-    position: 'absolute',
+    position: 'absolute' as const,
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: isDark ? colors.bg : '#ffffff',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     zIndex: 9999,
-    overflow: 'hidden',
+    overflow: 'hidden' as const,
   },
   topAccent: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(88, 43, 232, 0.07)',
+    backgroundColor: isDark ? 'rgba(124, 86, 255, 0.12)' : 'rgba(88, 43, 232, 0.07)',
     top: -110,
     right: -80,
   },
   bottomAccent: {
-    position: 'absolute',
+    position: 'absolute' as const,
     width: 260,
     height: 260,
     borderRadius: 130,
-    backgroundColor: 'rgba(14, 167, 107, 0.08)',
+    backgroundColor: isDark ? 'rgba(34, 197, 139, 0.10)' : 'rgba(14, 167, 107, 0.08)',
     bottom: -90,
     left: -70,
   },
   center: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 32,
   },
   logoStage: {
     width: 280,
     height: 170,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    position: 'relative' as const,
   },
   pulseRing: {
-    position: 'absolute',
+    position: 'absolute' as const,
     top: -18,
     width: 120,
     height: 120,
     borderRadius: 60,
     borderWidth: 2,
-    borderColor: Colors.primary,
-    backgroundColor: 'rgba(88, 43, 232, 0.06)',
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   logoBadge: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   logo: {
     width: 260,
@@ -278,16 +281,16 @@ const styles = StyleSheet.create({
   tagline: {
     marginTop: 14,
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textBody,
+    fontWeight: '700' as const,
+    color: colors.textBody,
     letterSpacing: 0.3,
-    textAlign: 'center',
+    textAlign: 'center' as const,
   },
   dotsRow: {
-    position: 'absolute',
+    position: 'absolute' as const,
     bottom: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 8,
   },
   dot: {

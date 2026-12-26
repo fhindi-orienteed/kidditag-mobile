@@ -15,8 +15,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
 import { PrimaryButton } from './UI';
-import { Colors } from '../theme';
+import { ThemeColors } from '../theme';
 
 export const BIOMETRIC_STORAGE_KEY = 'kidditag_biometric_enabled';
 export const APP_PIN_STORAGE_KEY = 'kidditag_app_pin';
@@ -34,6 +35,8 @@ const KEYPAD_ROWS = [
 export function AppLockOverlay({ ready }: AppLockOverlayProps) {
   const { token, logout } = useAuth();
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   const [locked, setLocked] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
@@ -249,7 +252,7 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
                     style={[styles.keyBtn, styles.keyActionBtn]}
                     accessibilityLabel="Unlock with Biometrics"
                   >
-                    <Ionicons name="finger-print-outline" size={28} color={Colors.primary} />
+                    <Ionicons name="finger-print-outline" size={28} color={colors.primary} />
                   </TouchableOpacity>
                 ) : (
                   <View style={styles.keyPlaceholder} />
@@ -269,7 +272,7 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
                   style={[styles.keyBtn, styles.keyActionBtn]}
                   accessibilityLabel="Delete digit"
                 >
-                  <Ionicons name="backspace-outline" size={26} color={Colors.text} />
+                  <Ionicons name="backspace-outline" size={26} color={colors.text} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -277,7 +280,7 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
         ) : (
           <View style={styles.bioOnlySection}>
             <View style={styles.lockIcon}>
-              <Ionicons name="finger-print-outline" size={38} color={Colors.primary} />
+              <Ionicons name="finger-print-outline" size={38} color={colors.primary} />
             </View>
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
             <PrimaryButton
@@ -303,25 +306,25 @@ export function AppLockOverlay({ ready }: AppLockOverlayProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => ({
   overlay: {
-    position: 'absolute',
+    position: 'absolute' as const,
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.bg,
+    backgroundColor: colors.bg,
     zIndex: 9998,
   },
   safe: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     paddingHorizontal: 24,
     paddingVertical: 20,
   },
   headerBlock: {
-    alignItems: 'center',
+    alignItems: 'center' as const,
     marginVertical: 20,
   },
   logo: {
@@ -331,23 +334,23 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: '800',
-    color: Colors.text,
+    fontWeight: '800' as const,
+    color: colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 13,
-    color: Colors.textMuted,
-    textAlign: 'center',
+    color: colors.textMuted,
+    textAlign: 'center' as const,
   },
   keypadSection: {
-    width: '100%',
-    alignItems: 'center',
+    width: '100%' as const,
+    alignItems: 'center' as const,
   },
   dotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 18,
     marginBottom: 10,
   },
@@ -356,47 +359,47 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: Colors.primaryBorder,
-    backgroundColor: Colors.surface,
+    borderColor: colors.primaryBorder,
+    backgroundColor: colors.surface,
   },
   pinDotFilled: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   pinDotError: {
-    backgroundColor: Colors.danger,
-    borderColor: Colors.danger,
+    backgroundColor: colors.danger,
+    borderColor: colors.danger,
   },
   errorSlot: {
     height: 22,
-    justifyContent: 'center',
+    justifyContent: 'center' as const,
     marginBottom: 14,
   },
   errorText: {
-    color: Colors.danger,
+    color: colors.danger,
     fontSize: 13,
-    fontWeight: '600',
-    textAlign: 'center',
+    fontWeight: '600' as const,
+    textAlign: 'center' as const,
   },
   keypad: {
     gap: 14,
   },
   keypadRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'center' as const,
     gap: 24,
   },
   keyBtn: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#140d3a',
-    shadowOpacity: 0.04,
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    shadowColor: '#000000',
+    shadowOpacity: 0.06,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 1,
@@ -413,22 +416,22 @@ const styles = StyleSheet.create({
   },
   keyText: {
     fontSize: 26,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
   },
   bioOnlySection: {
-    width: '100%',
-    alignItems: 'center',
+    width: '100%' as const,
+    alignItems: 'center' as const,
   },
   lockIcon: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1.5,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     marginBottom: 14,
   },
   signOutLink: {
@@ -437,7 +440,7 @@ const styles = StyleSheet.create({
   },
   signOutText: {
     fontSize: 14,
-    fontWeight: '700',
-    color: Colors.danger,
+    fontWeight: '700' as const,
+    color: colors.danger,
   },
 });

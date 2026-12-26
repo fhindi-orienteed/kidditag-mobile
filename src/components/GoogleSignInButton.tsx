@@ -5,7 +5,8 @@ import * as Google from 'expo-auth-session/providers/google';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Colors, Radii } from '../theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { Radii, ThemeColors } from '../theme';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -31,6 +32,8 @@ function ConfiguredGoogleButton({
 }: ConfiguredGoogleButtonProps) {
   const { loginWithGoogle } = useAuth();
   const { t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [submitting, setSubmitting] = useState(false);
 
   const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
@@ -95,7 +98,7 @@ function ConfiguredGoogleButton({
         ]}
       >
         {submitting ? (
-          <ActivityIndicator size="small" color={Colors.text} />
+          <ActivityIndicator size="small" color={colors.text} />
         ) : (
           <>
             <Ionicons name="logo-google" size={18} color="#EA4335" />
@@ -109,6 +112,7 @@ function ConfiguredGoogleButton({
 
 export function GoogleSignInButton(props: GoogleSignInButtonProps) {
   const { t } = useLanguage();
+  const styles = useThemedStyles(createStyles);
 
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || undefined;
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID || webClientId;
@@ -157,38 +161,38 @@ export function GoogleSignInButton(props: GoogleSignInButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => ({
   dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 10,
     marginVertical: 16,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   dividerText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textLight,
-    textTransform: 'uppercase',
+    fontWeight: '600' as const,
+    color: colors.textLight,
+    textTransform: 'uppercase' as const,
   },
   googleBtn: {
     height: 48,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
     gap: 10,
   },
   googleBtnText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
   },
 });

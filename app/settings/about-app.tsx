@@ -3,13 +3,15 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useThemedStyles } from '../../src/context/ThemeContext';
 import { Badge, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export default function AboutAppScreen() {
   const router = useRouter();
   const { t } = useLanguage();
+  const styles = useThemedStyles(createStyles);
   const version = Constants.expoConfig?.version || '1.0.0';
 
   return (
@@ -49,11 +51,11 @@ export default function AboutAppScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   content: {
     flexGrow: 1,
-    alignItems: 'center',
+    alignItems: 'center' as const,
     paddingHorizontal: 24,
     paddingTop: 32,
     paddingBottom: 40,
@@ -68,27 +70,27 @@ const styles = StyleSheet.create({
   },
   tagline: {
     fontSize: 18,
-    fontWeight: '800',
-    color: Colors.text,
-    textAlign: 'center',
+    fontWeight: '800' as const,
+    color: colors.text,
+    textAlign: 'center' as const,
     marginBottom: 12,
   },
   description: {
     fontSize: 14,
-    color: Colors.textBody,
-    textAlign: 'center',
+    color: colors.textBody,
+    textAlign: 'center' as const,
     lineHeight: 22,
     maxWidth: 340,
     marginBottom: 28,
   },
   walkthroughBtn: {
-    width: '100%',
+    width: '100%' as const,
     maxWidth: 320,
   },
   copyright: {
     fontSize: 12,
-    color: Colors.textLight,
+    color: colors.textLight,
     marginTop: 28,
-    textAlign: 'center',
+    textAlign: 'center' as const,
   },
 });

@@ -15,14 +15,17 @@ import {
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors, Radii } from '../../src/theme';
+import { Radii, ThemeColors } from '../../src/theme';
 import type { ChildProfile } from '../../src/types';
 
 export default function ChildrenScreen() {
   const { t, isRtl } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const [children, setChildren] = useState<ChildProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -155,18 +158,18 @@ export default function ChildrenScreen() {
       />
       {loading ? (
         <View style={styles.loaderWrap}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <>
           <View style={styles.searchBarSection}>
             <View style={styles.searchInputWrap}>
-              <Ionicons name="search-outline" size={18} color={Colors.textLight} />
+              <Ionicons name="search-outline" size={18} color={colors.textLight} />
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder={t('searchChildrenPlaceholder')}
-                placeholderTextColor={Colors.textLight}
+                placeholderTextColor={colors.textLight}
                 style={[styles.searchInput, isRtl && { textAlign: 'right' }]}
                 returnKeyType="search"
                 clearButtonMode="never"
@@ -176,7 +179,7 @@ export default function ChildrenScreen() {
                   onPress={() => setSearchQuery('')}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 >
-                  <Ionicons name="close-circle" size={18} color={Colors.textLight} />
+                  <Ionicons name="close-circle" size={18} color={colors.textLight} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -210,7 +213,7 @@ export default function ChildrenScreen() {
             contentContainerStyle={styles.list}
             keyboardShouldPersistTaps="handled"
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
             }
             ListEmptyComponent={
               hasActiveFilter && children.length > 0 ? (
@@ -257,7 +260,7 @@ export default function ChildrenScreen() {
                 <Ionicons
                   name={isRtl ? 'chevron-back' : 'chevron-forward'}
                   size={20}
-                  color={Colors.textLight}
+                  color={colors.textLight}
                 />
               </TouchableOpacity>
             )}
@@ -270,7 +273,7 @@ export default function ChildrenScreen() {
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>{t('addChildProfile')}</Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={24} color={Colors.text} />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
@@ -336,32 +339,32 @@ export default function ChildrenScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
-  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
+  loaderWrap: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   searchBarSection: {
     paddingTop: 12,
     paddingBottom: 10,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    borderBottomColor: colors.borderSubtle,
   },
   searchInputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 8,
     marginHorizontal: 16,
     paddingHorizontal: 12,
     height: 42,
     borderRadius: Radii.md,
-    backgroundColor: Colors.bg,
+    backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: Colors.text,
+    color: colors.text,
     paddingVertical: 0,
   },
   filterChipsRow: {
@@ -373,76 +376,76 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 6,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.bg,
+    backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   filterChipActive: {
-    backgroundColor: Colors.primarySoft,
-    borderColor: Colors.primary,
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: Colors.textBody,
+    fontWeight: '600' as const,
+    color: colors.textBody,
   },
   filterChipTextActive: {
-    color: Colors.primary,
-    fontWeight: '700',
+    color: colors.primary,
+    fontWeight: '700' as const,
   },
   list: { paddingTop: 4, paddingBottom: 32 },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 14,
     paddingHorizontal: 20,
     paddingVertical: 15,
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    borderBottomColor: colors.borderSubtle,
   },
   avatar: {
     width: 52,
     minHeight: 52,
-    alignSelf: 'stretch',
+    alignSelf: 'stretch' as const,
     borderRadius: 14,
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  avatarText: { fontWeight: '800', color: Colors.primary, fontSize: 16 },
-  name: { fontSize: 16, fontWeight: '800', color: Colors.text },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
-  modalWrap: { flex: 1, backgroundColor: Colors.bg },
+  avatarText: { fontWeight: '800' as const, color: colors.primary, fontSize: 16 },
+  name: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
+  badges: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 6, marginTop: 6 },
+  modalWrap: { flex: 1, backgroundColor: colors.bg },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     padding: 18,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: Colors.text },
+  modalTitle: { fontSize: 18, fontWeight: '800' as const, color: colors.text },
   modalBody: { padding: 18, paddingBottom: 40 },
-  genderLabel: { fontSize: 13, fontWeight: '600', color: Colors.text, marginBottom: 6 },
-  genderRow: { flexDirection: 'row', gap: 10, marginBottom: 14 },
+  genderLabel: { fontSize: 13, fontWeight: '600' as const, color: colors.text, marginBottom: 6 },
+  genderRow: { flexDirection: 'row' as const, gap: 10, marginBottom: 14 },
   genderBtn: {
     flex: 1,
     paddingVertical: 11,
     borderRadius: Radii.md,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: 'center' as const,
   },
   genderBtnActive: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
-  genderText: { fontWeight: '600', color: Colors.textBody },
-  genderTextActive: { color: Colors.primary, fontWeight: '700' },
+  genderText: { fontWeight: '600' as const, color: colors.textBody },
+  genderTextActive: { color: colors.primary, fontWeight: '700' as const },
 });

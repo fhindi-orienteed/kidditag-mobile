@@ -13,7 +13,8 @@ import {
   type SupportedLang,
   useLanguage,
 } from '../context/LanguageContext';
-import { Colors, Radii } from '../theme';
+import { useTheme, useThemedStyles } from '../context/ThemeContext';
+import { Radii, ThemeColors } from '../theme';
 
 const FLAG_MAP: Record<SupportedLang, string> = {
   en: '🇬🇧',
@@ -25,6 +26,8 @@ const FLAG_MAP: Record<SupportedLang, string> = {
 
 export function LanguageSwitcher() {
   const { currentOption, setLanguage, t } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [open, setOpen] = useState(false);
 
   const handleSelect = async (code: SupportedLang) => {
@@ -45,7 +48,7 @@ export function LanguageSwitcher() {
         <Ionicons
           name={open ? 'chevron-up' : 'chevron-down'}
           size={14}
-          color={open ? Colors.primary : Colors.textMuted}
+          color={open ? colors.primary : colors.textMuted}
         />
       </TouchableOpacity>
 
@@ -74,7 +77,7 @@ export function LanguageSwitcher() {
                     </Text>
                   </View>
                   {active ? (
-                    <Ionicons name="checkmark" size={18} color={Colors.primary} />
+                    <Ionicons name="checkmark" size={18} color={colors.primary} />
                   ) : null}
                 </TouchableOpacity>
               );
@@ -86,74 +89,74 @@ export function LanguageSwitcher() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: ThemeColors) => ({
   trigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   triggerOpen: {
-    borderColor: Colors.primary,
-    backgroundColor: Colors.primarySoft,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
   flag: {
     fontSize: 15,
   },
   shortLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: Colors.text,
+    fontWeight: '700' as const,
+    color: colors.text,
   },
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(20, 13, 58, 0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: 'rgba(10, 6, 28, 0.55)',
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
     padding: 24,
   },
   menuCard: {
-    width: '100%',
+    width: '100%' as const,
     maxWidth: 300,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radii.xl,
     padding: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#140d3a',
-    shadowOpacity: 0.16,
+    borderColor: colors.border,
+    shadowColor: '#000000',
+    shadowOpacity: 0.2,
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 10 },
     elevation: 8,
   },
   menuTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textMuted,
-    textTransform: 'uppercase',
+    fontWeight: '700' as const,
+    color: colors.textMuted,
+    textTransform: 'uppercase' as const,
     letterSpacing: 0.5,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderRadius: Radii.md,
   },
   optionRowActive: {
-    backgroundColor: Colors.primarySoft,
+    backgroundColor: colors.primarySoft,
   },
   optionMain: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 10,
   },
   optionFlag: {
@@ -161,11 +164,11 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 15,
-    fontWeight: '600',
-    color: Colors.text,
+    fontWeight: '600' as const,
+    color: colors.text,
   },
   optionLabelActive: {
-    color: Colors.primary,
-    fontWeight: '700',
+    color: colors.primary,
+    fontWeight: '700' as const,
   },
 });

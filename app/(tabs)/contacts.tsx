@@ -15,14 +15,17 @@ import {
 import { useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
 import { Badge, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors, Radii } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 import type { EmergencyContact } from '../../src/types';
 
 export default function ContactsScreen() {
   const { t, isRtl } = useLanguage();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -136,14 +139,14 @@ export default function ContactsScreen() {
       />
       {loading ? (
         <View style={styles.loaderWrap}>
-          <ActivityIndicator size="large" color={Colors.primary} />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
       <FlatList
         data={contacts}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         ListEmptyComponent={
           <EmptyState
             title={t('noContactsTitle')}
@@ -184,12 +187,12 @@ export default function ContactsScreen() {
                 style={styles.callBtn}
                 accessibilityLabel="Call"
               >
-                <Ionicons name="call" size={18} color={Colors.green} />
+                <Ionicons name="call" size={18} color={colors.green} />
               </TouchableOpacity>
               <Ionicons
                 name={isRtl ? 'chevron-back' : 'chevron-forward'}
                 size={19}
-                color={Colors.textLight}
+                color={colors.textLight}
               />
             </View>
           </TouchableOpacity>
@@ -204,7 +207,7 @@ export default function ContactsScreen() {
               {editing ? t('editContact') : t('addEmergencyContact')}
             </Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={24} color={Colors.text} />
+              <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
@@ -254,63 +257,63 @@ export default function ContactsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
-  loaderWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
+  loaderWrap: { flex: 1, alignItems: 'center' as const, justifyContent: 'center' as const },
   list: { paddingTop: 6, paddingBottom: 32 },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
     gap: 14,
     paddingHorizontal: 20,
     paddingVertical: 15,
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: Colors.borderSubtle,
+    borderBottomColor: colors.borderSubtle,
   },
   avatar: {
     width: 52,
     minHeight: 52,
-    alignSelf: 'stretch',
+    alignSelf: 'stretch' as const,
     borderRadius: 14,
-    backgroundColor: Colors.blueSoft,
+    backgroundColor: colors.blueSoft,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  avatarText: { fontWeight: '800', color: Colors.blue, fontSize: 16 },
-  name: { fontSize: 16, fontWeight: '800', color: Colors.text },
+  avatarText: { fontWeight: '800' as const, color: colors.blue, fontSize: 16 },
+  name: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    flexWrap: 'wrap' as const,
     gap: 8,
     marginTop: 5,
   },
-  phone: { fontSize: 13, color: Colors.textMuted },
-  actions: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  phone: { fontSize: 13, color: colors.textMuted },
+  actions: { flexDirection: 'row' as const, gap: 10, alignItems: 'center' as const },
   callBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: Colors.greenSoft,
+    backgroundColor: colors.greenSoft,
     borderWidth: 1,
-    borderColor: Colors.greenBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: colors.greenBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
-  modalWrap: { flex: 1, backgroundColor: Colors.bg },
+  modalWrap: { flex: 1, backgroundColor: colors.bg },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    alignItems: 'center' as const,
     padding: 18,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: Colors.text },
+  modalTitle: { fontSize: 18, fontWeight: '800' as const, color: colors.text },
   modalBody: { padding: 18, paddingBottom: 40 },
 });

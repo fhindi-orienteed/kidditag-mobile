@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
+import { useThemedStyles } from '../../src/context/ThemeContext';
 import api from '../../src/services/api';
 import { Badge, InputField, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
-import { Colors } from '../../src/theme';
+import { ThemeColors } from '../../src/theme';
 
 export default function NestedProfileScreen() {
   const { user, refreshUser } = useAuth();
   const { t } = useLanguage();
+  const styles = useThemedStyles(createStyles);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
@@ -111,15 +113,15 @@ export default function NestedProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
+const createStyles = (colors: ThemeColors) => ({
+  container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 20, paddingBottom: 40 },
   headerMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
     marginBottom: 18,
   },
-  emailText: { fontSize: 13, fontWeight: '600', color: Colors.textMuted },
-  row: { flexDirection: 'row', gap: 10 },
+  emailText: { fontSize: 13, fontWeight: '600' as const, color: colors.textMuted },
+  row: { flexDirection: 'row' as const, gap: 10 },
 });

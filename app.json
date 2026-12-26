@@ -29,8 +29,8 @@
     "android": {
       "package": "app.kidditag.mobile",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#52209d"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#53209f"
       },
       "permissions": [
         "POST_NOTIFICATIONS"
@@ -50,6 +50,15 @@
         {
           "icon": "./assets/icon.png",
           "color": "#582be8"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 240,
+          "resizeMode": "contain"
         }
       ]
     ],
