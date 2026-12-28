@@ -21,6 +21,7 @@
         "webcredentials:kidditag.app"
       ],
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "UIBackgroundModes": [
           "remote-notification"
         ]
