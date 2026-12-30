@@ -1,12 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
   Pressable,
   RefreshControl,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -17,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { unwrapData } from '../../src/services/api';
-import { Badge, EmptyState, InputField, PrimaryButton } from '../../src/components/UI';
+import { Badge, EmptyState, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Radii, ThemeColors } from '../../src/theme';
 import type { ChildProfile } from '../../src/types';
@@ -34,15 +32,6 @@ export default function ChildrenScreen() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'hasTags' | 'noTags' | 'allergies' | 'hasContacts'>('all');
   const [draftFilter, setDraftFilter] = useState<'all' | 'hasTags' | 'noTags' | 'allergies' | 'hasContacts'>('all');
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [gender, setGender] = useState<'Male' | 'Female'>('Male');
-  const [allergies, setAllergies] = useState('');
-  const [medicalInfo, setMedicalInfo] = useState('');
 
   const loadChildren = useCallback(async () => {
     try {
@@ -128,38 +117,7 @@ export default function ChildrenScreen() {
   };
 
   const openAdd = () => {
-    setFirstName('');
-    setLastName('');
-    setDateOfBirth('');
-    setGender('Male');
-    setAllergies('');
-    setMedicalInfo('');
-    setModalVisible(true);
-  };
-
-  const handleCreate = async () => {
-    if (!firstName.trim() || !dateOfBirth.trim()) {
-      Alert.alert(t('error'), `${t('firstName')} & ${t('dob')} (YYYY-MM-DD)`);
-      return;
-    }
-    setSaving(true);
-    try {
-      await api.post('/children', {
-        firstName: firstName.trim(),
-        lastName: lastName.trim() || undefined,
-        name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-        dateOfBirth: dateOfBirth.trim(),
-        gender,
-        allergies: allergies.trim() || undefined,
-        medicalInfo: medicalInfo.trim() || undefined,
-      });
-      setModalVisible(false);
-      await loadChildren();
-    } catch (err: any) {
-      Alert.alert(t('error'), err.message || 'Could not create child profile.');
-    } finally {
-      setSaving(false);
-    }
+    router.push('/children/create');
   };
 
   return (
@@ -345,74 +303,6 @@ export default function ChildrenScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-
-      <Modal visible={modalVisible} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalWrap}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('addChildProfile')}</Text>
-            <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField
-              label={`${t('firstName')} *`}
-              value={firstName}
-              onChangeText={setFirstName}
-              placeholder="e.g. Maya"
-            />
-            <InputField
-              label={t('lastName')}
-              value={lastName}
-              onChangeText={setLastName}
-              placeholder="e.g. Sinclair"
-            />
-            <InputField
-              label={t('dobInputLabel')}
-              value={dateOfBirth}
-              onChangeText={setDateOfBirth}
-              placeholder="2019-05-14"
-            />
-
-            <Text style={styles.genderLabel}>{t('genderLabel')}</Text>
-            <View style={styles.genderRow}>
-              {(['Male', 'Female'] as const).map((g) => (
-                <TouchableOpacity
-                  key={g}
-                  onPress={() => setGender(g)}
-                  style={[styles.genderBtn, gender === g && styles.genderBtnActive]}
-                >
-                  <Text style={[styles.genderText, gender === g && styles.genderTextActive]}>
-                    {g === 'Male' ? t('male') : t('female')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <InputField
-              label={t('knownAllergies')}
-              value={allergies}
-              onChangeText={setAllergies}
-              multiline
-              placeholder="e.g. Peanut allergy, dairy..."
-            />
-            <InputField
-              label={t('medicalProtocol')}
-              value={medicalInfo}
-              onChangeText={setMedicalInfo}
-              multiline
-              placeholder="e.g. EpiPen in outer backpack pocket..."
-            />
-
-            <PrimaryButton
-              title={t('createProfile')}
-              onPress={handleCreate}
-              loading={saving}
-              style={{ marginTop: 8 }}
-            />
-          </ScrollView>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -570,33 +460,4 @@ const createStyles = (colors: ThemeColors) => ({
   avatarText: { fontWeight: '800' as const, color: colors.primary, fontSize: 16 },
   name: { fontSize: 16, fontWeight: '800' as const, color: colors.text },
   badges: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 6, marginTop: 6 },
-  modalWrap: { flex: 1, backgroundColor: colors.bg },
-  modalHeader: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-between' as const,
-    alignItems: 'center' as const,
-    padding: 18,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '800' as const, color: colors.text },
-  modalBody: { padding: 18, paddingBottom: 40 },
-  genderLabel: { fontSize: 13, fontWeight: '600' as const, color: colors.text, marginBottom: 6 },
-  genderRow: { flexDirection: 'row' as const, gap: 10, marginBottom: 14 },
-  genderBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center' as const,
-  },
-  genderBtnActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  genderText: { fontWeight: '600' as const, color: colors.textBody },
-  genderTextActive: { color: colors.primary, fontWeight: '700' as const },
 });

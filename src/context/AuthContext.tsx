@@ -10,6 +10,10 @@ import {
   registerForPushNotificationsAsync,
   unregisterPushTokenAsync,
 } from '../services/pushNotifications';
+import {
+  BIOMETRIC_STORAGE_KEY,
+  APP_PIN_STORAGE_KEY,
+} from '../components/AppLockOverlay';
 import type { User } from '../types';
 
 interface LoginResult {
@@ -85,15 +89,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [refreshUser, syncPushToken]);
 
+  const clearAppLockSettings = useCallback(async () => {
+    try {
+      await Promise.all([
+        SecureStore.deleteItemAsync(BIOMETRIC_STORAGE_KEY),
+        SecureStore.deleteItemAsync(APP_PIN_STORAGE_KEY),
+      ]);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   useEffect(() => {
     return onUnauthorized(() => {
+      clearAppLockSettings();
       setToken(null);
       setUser(null);
       setPushToken(null);
     });
-  }, []);
+  }, [clearAppLockSettings]);
 
   const completeSession = async (jwt: string, nextUser?: User) => {
+    await clearAppLockSettings();
     await SecureStore.setItemAsync(TOKEN_STORAGE_KEY, jwt);
     setToken(jwt);
     if (nextUser) {
@@ -181,6 +198,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     await unregisterPushTokenAsync(pushToken);
+    await clearAppLockSettings();
     await SecureStore.deleteItemAsync(TOKEN_STORAGE_KEY);
     await SecureStore.deleteItemAsync(USER_STORAGE_KEY);
     setToken(null);

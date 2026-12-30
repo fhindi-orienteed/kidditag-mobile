@@ -20,6 +20,7 @@ import { useLanguage } from '../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { WEB_BASE_URL, unwrapData } from '../../src/services/api';
 import { Badge, Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { DatePickerField } from '../../src/components/DatePickerField';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Radii, ThemeColors } from '../../src/theme';
 import type {
@@ -685,11 +686,11 @@ export default function ChildDetailsScreen() {
               onChangeText={setLastName}
               placeholder="e.g. Sinclair"
             />
-            <InputField
-              label={t('dobInputLabel')}
+            <DatePickerField
+              label={`${t('dob')} *`}
               value={dateOfBirth}
-              onChangeText={setDateOfBirth}
-              placeholder="2019-05-14"
+              onChange={setDateOfBirth}
+              placeholder="YYYY-MM-DD"
             />
 
             <Text style={styles.fieldGroupLabel}>{t('genderLabel')}</Text>
