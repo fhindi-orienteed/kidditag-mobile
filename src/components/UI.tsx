@@ -69,7 +69,7 @@ export function InputField({
   error,
   secureTextEntry,
   ...props
-}: TextInputProps & { label: string; error?: string }) {
+}: TextInputProps & { label?: string; error?: string }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [hidden, setHidden] = useState(Boolean(secureTextEntry));
@@ -77,7 +77,7 @@ export function InputField({
 
   return (
     <View style={styles.fieldWrap}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+      {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
       <View style={styles.inputContainer}>
         <TextInput
           placeholderTextColor={colors.textLight}

@@ -83,7 +83,7 @@ const TRANSLATIONS: Record<SupportedLang, TranslationDict> = {
     // Tabs
     tabOverview: 'Overview',
     tabChildren: 'Children',
-    tabTags: 'Smart Tags',
+    tabTags: 'Tags',
     tabContacts: 'Contacts',
     tabSettings: 'Settings',
 

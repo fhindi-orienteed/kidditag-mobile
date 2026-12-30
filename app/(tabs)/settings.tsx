@@ -17,6 +17,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as SecureStore from 'expo-secure-store';
 import * as LocalAuthentication from 'expo-local-authentication';
+import Constants from 'expo-constants';
 import { useAuth } from '../../src/context/AuthContext';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
@@ -34,6 +35,7 @@ export default function SettingsScreen() {
   const { currentOption, lang, isRtl, t } = useLanguage();
   const { colors, isDark, setDarkMode } = useTheme();
   const styles = useThemedStyles(createStyles);
+  const appVersion = Constants.expoConfig?.version || '1.0.0';
 
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(pushStatus === 'granted');
@@ -392,6 +394,10 @@ export default function SettingsScreen() {
           <Ionicons name="trash-outline" size={17} color={colors.danger} />
           <Text style={styles.closeAccountBtnText}>{t('closeAccountTitle')}</Text>
         </TouchableOpacity>
+
+        <Text style={styles.versionText}>
+          KiddiTag {t('appVersionLabel')} {appVersion}
+        </Text>
       </ScrollView>
 
       {/* Close Account Confirmation Modal */}
@@ -478,7 +484,7 @@ export default function SettingsScreen() {
 
 const createStyles = (colors: ThemeColors) => ({
   container: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
+  content: { padding: 16 },
   sectionLabel: {
     fontSize: 12,
     fontWeight: '700' as const,
@@ -537,6 +543,13 @@ const createStyles = (colors: ThemeColors) => ({
     fontSize: 14,
     fontWeight: '700' as const,
     color: colors.danger,
+  },
+  versionText: {
+    marginTop: 18,
+    fontSize: 12,
+    fontWeight: '600' as const,
+    color: colors.textLight,
+    textAlign: 'center' as const,
   },
   modalBackdrop: {
     flex: 1,
