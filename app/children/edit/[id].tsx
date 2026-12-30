@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../../src/context/ThemeContext';
 import api, { unwrapData } from '../../../src/services/api';
-import { InputField, PrimaryButton } from '../../../src/components/UI';
+import { Badge, InputField, PrimaryButton } from '../../../src/components/UI';
 import { DatePickerField } from '../../../src/components/DatePickerField';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { Radii, ThemeColors } from '../../../src/theme';
@@ -67,8 +67,9 @@ export default function EditChildScreen() {
   const [medicalInfo, setMedicalInfo] = useState('');
   const [visibleSections, setVisibleSections] = useState<DetailType[]>([]);
 
-  // Add Detail Modal state
+  // Add / Edit Detail Modal state
   const [addModalVisible, setAddModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState<'add' | 'edit'>('add');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedDetailType, setSelectedDetailType] = useState<DetailType | null>(null);
   const [draftValue, setDraftValue] = useState('');
@@ -194,18 +195,33 @@ export default function EditChildScreen() {
 
     return {
       firstName: firstName.trim(),
-      lastName: lastName.trim() || undefined,
+      lastName: lastName.trim(),
       name: `${firstName.trim()} ${lastName.trim()}`.trim(),
       dateOfBirth: dateOfBirth.trim(),
       gender,
-      bloodType: nextBloodType.trim() || undefined,
-      languages: nextLanguages.trim() || undefined,
+      bloodType: nextBloodType.trim(),
+      languages: nextLanguages.trim(),
       allergySeverity: nextAllergies.trim() ? nextSeverity : undefined,
-      allergies: nextAllergies.trim() || undefined,
-      conditions: nextConditions.trim() || undefined,
-      emergencyInstructions: nextEmergency.trim() || undefined,
-      medicalInfo: nextMedicalInfo.trim() || undefined,
+      allergies: nextAllergies.trim(),
+      conditions: nextConditions.trim(),
+      emergencyInstructions: nextEmergency.trim(),
+      medicalInfo: nextMedicalInfo.trim(),
     };
+  };
+
+  const getDetailValue = (type: DetailType): string => {
+    switch (type) {
+      case 'bloodType':
+        return bloodType;
+      case 'languages':
+        return languages;
+      case 'allergies':
+        return allergies;
+      case 'conditions':
+        return conditions;
+      case 'emergencyInstructions':
+        return emergencyInstructions;
+    }
   };
 
   const handleSave = async () => {
@@ -228,10 +244,20 @@ export default function EditChildScreen() {
 
   const openAddDetailModal = () => {
     if (availableDetailTypes.length === 0) return;
+    setModalMode('add');
     setSelectedDetailType(availableDetailTypes[0]);
     setDropdownOpen(false);
     setDraftValue('');
     setDraftSeverity('HIGH');
+    setAddModalVisible(true);
+  };
+
+  const openEditDetailModal = (type: DetailType) => {
+    setModalMode('edit');
+    setSelectedDetailType(type);
+    setDropdownOpen(false);
+    setDraftValue(getDetailValue(type));
+    setDraftSeverity(allergySeverity);
     setAddModalVisible(true);
   };
 
@@ -242,7 +268,33 @@ export default function EditChildScreen() {
     setDraftSeverity('HIGH');
   };
 
-  const handleRemoveSection = (type: DetailType) => {
+  const handleDeleteDetail = async () => {
+    if (!selectedDetailType) return;
+    const type = selectedDetailType;
+    const overrides: Parameters<typeof buildPayload>[0] = {};
+
+    if (type === 'bloodType') overrides.bloodType = '';
+    if (type === 'languages') overrides.languages = '';
+    if (type === 'allergies') overrides.allergies = '';
+    if (type === 'conditions') overrides.conditions = '';
+    if (type === 'emergencyInstructions') {
+      overrides.emergencyInstructions = '';
+      overrides.medicalInfo = '';
+    }
+
+    if (firstName.trim() && dateOfBirth.trim()) {
+      setSavingDetail(true);
+      try {
+        await api.put(`/children/${childId}`, buildPayload(overrides));
+      } catch (err: any) {
+        Alert.alert(t('error'), err.message || 'Could not delete detail.');
+        setSavingDetail(false);
+        return;
+      } finally {
+        setSavingDetail(false);
+      }
+    }
+
     setVisibleSections((prev) => prev.filter((s) => s !== type));
     if (type === 'bloodType') setBloodType('');
     if (type === 'languages') setLanguages('');
@@ -252,6 +304,7 @@ export default function EditChildScreen() {
       setEmergencyInstructions('');
       setMedicalInfo('');
     }
+    setAddModalVisible(false);
   };
 
   const handleSaveNewDetail = async () => {
@@ -381,151 +434,53 @@ export default function EditChildScreen() {
               </View>
             </View>
 
-            {/* Optional Details (shown only when added for the child) */}
-            {visibleSections.includes('bloodType') ? (
-              <View style={styles.optionalSection}>
-                <View style={styles.optionalHeader}>
-                  <Text style={styles.fieldGroupLabel}>{t('bloodTypeLabel')}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveSection('bloodType')}
-                    hitSlop={8}
-                    accessibilityLabel="Remove blood type"
-                  >
-                    <Ionicons name="close-circle-outline" size={19} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
-                <View style={styles.bloodTypeGrid}>
-                  {BLOOD_TYPES.map((bt) => (
-                    <TouchableOpacity
-                      key={bt}
-                      onPress={() => setBloodType(bloodType === bt ? '' : bt)}
-                      style={[styles.bloodChip, bloodType === bt && styles.optionChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.optionChipText,
-                          bloodType === bt && styles.optionChipTextActive,
-                        ]}
-                      >
-                        {bt}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            ) : null}
-
-            {visibleSections.includes('languages') ? (
-              <View style={styles.optionalSection}>
-                <View style={styles.optionalHeader}>
-                  <Text style={styles.fieldGroupLabel}>{t('spokenLanguages')}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveSection('languages')}
-                    hitSlop={8}
-                    accessibilityLabel="Remove spoken languages"
-                  >
-                    <Ionicons name="close-circle-outline" size={19} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
-                <InputField
-                  value={languages}
-                  onChangeText={setLanguages}
-                  placeholder="e.g. English, Spanish"
-                />
-              </View>
-            ) : null}
-
-            {visibleSections.includes('allergies') ? (
-              <View style={styles.optionalSection}>
-                <View style={styles.optionalHeader}>
-                  <Text style={styles.fieldGroupLabel}>{t('knownAllergies')}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveSection('allergies')}
-                    hitSlop={8}
-                    accessibilityLabel="Remove allergies"
-                  >
-                    <Ionicons name="close-circle-outline" size={19} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
-                <Text style={styles.subLabel}>{t('allergySeverityLabel')}</Text>
-                <View style={styles.optionRow}>
-                  {SEVERITY_OPTIONS.map((sev) => {
-                    const label =
-                      sev === 'MILD'
+            {/* Optional Details (read-only list; tap to edit or delete in modal) */}
+            {visibleSections.length > 0 ? (
+              <View style={styles.detailsListWrap}>
+                <Text style={styles.detailsSectionHeading}>{t('medicalHealthInfo')}</Text>
+                <View style={styles.detailsCard}>
+                  {visibleSections.map((type, idx) => {
+                    const value = getDetailValue(type);
+                    const severityLabel =
+                      allergySeverity === 'MILD'
                         ? t('severityMild')
-                        : sev === 'MODERATE'
+                        : allergySeverity === 'MODERATE'
                           ? t('severityModerate')
                           : t('severityHigh');
+                    const severityTone =
+                      allergySeverity === 'MILD'
+                        ? 'green'
+                        : allergySeverity === 'MODERATE'
+                          ? 'amber'
+                          : 'red';
+
                     return (
                       <TouchableOpacity
-                        key={sev}
-                        onPress={() => setAllergySeverity(sev)}
+                        key={type}
+                        activeOpacity={0.75}
+                        onPress={() => openEditDetailModal(type)}
                         style={[
-                          styles.optionChip,
-                          allergySeverity === sev && styles.optionChipActive,
+                          styles.detailRow,
+                          idx < visibleSections.length - 1 && styles.detailRowBorder,
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.optionChipText,
-                            allergySeverity === sev && styles.optionChipTextActive,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {label}
-                        </Text>
+                        <View style={styles.dropdownIconBox}>
+                          <Ionicons name={getDetailIcon(type)} size={18} color={colors.primary} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.detailRowHeader}>
+                            <Text style={styles.detailRowLabel}>{getDetailLabel(type)}</Text>
+                            {type === 'allergies' ? (
+                              <Badge label={severityLabel} tone={severityTone} />
+                            ) : null}
+                          </View>
+                          <Text style={styles.detailRowValue}>{value}</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
                       </TouchableOpacity>
                     );
                   })}
                 </View>
-                <InputField
-                  value={allergies}
-                  onChangeText={setAllergies}
-                  multiline
-                  placeholder="e.g. Peanut allergy, dairy..."
-                />
-              </View>
-            ) : null}
-
-            {visibleSections.includes('conditions') ? (
-              <View style={styles.optionalSection}>
-                <View style={styles.optionalHeader}>
-                  <Text style={styles.fieldGroupLabel}>{t('medicalConditions')}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveSection('conditions')}
-                    hitSlop={8}
-                    accessibilityLabel="Remove medical conditions"
-                  >
-                    <Ionicons name="close-circle-outline" size={19} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
-                <InputField
-                  value={conditions}
-                  onChangeText={setConditions}
-                  multiline
-                  placeholder="e.g. Asthma, Type 1 Diabetes..."
-                />
-              </View>
-            ) : null}
-
-            {visibleSections.includes('emergencyInstructions') ? (
-              <View style={styles.optionalSection}>
-                <View style={styles.optionalHeader}>
-                  <Text style={styles.fieldGroupLabel}>{t('medicalProtocol')}</Text>
-                  <TouchableOpacity
-                    onPress={() => handleRemoveSection('emergencyInstructions')}
-                    hitSlop={8}
-                    accessibilityLabel="Remove medical protocol"
-                  >
-                    <Ionicons name="close-circle-outline" size={19} color={colors.textMuted} />
-                  </TouchableOpacity>
-                </View>
-                <InputField
-                  value={emergencyInstructions}
-                  onChangeText={setEmergencyInstructions}
-                  multiline
-                  placeholder="e.g. EpiPen in outer backpack pocket..."
-                />
               </View>
             ) : null}
 
@@ -533,7 +488,7 @@ export default function EditChildScreen() {
               title={t('saveChanges')}
               onPress={handleSave}
               loading={saving}
-              style={{ marginTop: 8 }}
+              style={{ marginTop: 12 }}
             />
           </ScrollView>
         </KeyboardAvoidingView>
@@ -551,117 +506,141 @@ export default function EditChildScreen() {
         <Pressable
           style={styles.modalBackdrop}
           onPress={() => {
-            if (!savingDetail) setAddModalVisible(false);
+            if (!savingDetail) {
+              if (dropdownOpen) {
+                setDropdownOpen(false);
+              } else {
+                setAddModalVisible(false);
+              }
+            }
           }}
         >
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-            style={styles.modalKbdWrap}
+          <Pressable
+            style={styles.modalCard}
+            onPress={(e) => {
+              e.stopPropagation();
+              if (dropdownOpen) setDropdownOpen(false);
+            }}
           >
-            <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Add Detail</Text>
-                <TouchableOpacity
-                  onPress={() => {
-                    if (!savingDetail) setAddModalVisible(false);
-                  }}
-                >
-                  <Ionicons name="close" size={22} color={colors.text} />
-                </TouchableOpacity>
-              </View>
-
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.modalBody}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {modalMode === 'edit' && selectedDetailType
+                  ? getDetailLabel(selectedDetailType)
+                  : 'Add Detail'}
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (!savingDetail) setAddModalVisible(false);
+                }}
               >
-                <Text style={styles.fieldGroupLabel}>Select Type</Text>
-                <View style={styles.dropdownWrap}>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => setDropdownOpen((prev) => !prev)}
-                    style={[styles.dropdownTrigger, dropdownOpen && styles.dropdownTriggerOpen]}
-                  >
-                    {selectedDetailType ? (
-                      <View style={styles.dropdownRowContent}>
-                        <View style={styles.dropdownIconBox}>
-                          <Ionicons
-                            name={getDetailIcon(selectedDetailType)}
-                            size={18}
-                            color={colors.primary}
-                          />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={styles.dropdownTitle} numberOfLines={1}>
-                            {getDetailLabel(selectedDetailType)}
-                          </Text>
-                          <Text style={styles.dropdownDesc} numberOfLines={1}>
-                            {getDetailDescription(selectedDetailType)}
-                          </Text>
-                        </View>
-                      </View>
-                    ) : (
-                      <Text style={styles.dropdownPlaceholder}>Choose a detail type</Text>
-                    )}
-                    <Ionicons
-                      name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
-                      size={18}
-                      color={colors.textMuted}
-                    />
-                  </TouchableOpacity>
+                <Ionicons name="close" size={22} color={colors.text} />
+              </TouchableOpacity>
+            </View>
 
-                  {dropdownOpen ? (
-                    <View style={styles.dropdownMenu}>
-                      {availableDetailTypes.map((type, idx) => {
-                        const active = selectedDetailType === type;
-                        return (
-                          <TouchableOpacity
-                            key={type}
-                            activeOpacity={0.75}
-                            onPress={() => handleSelectDetailType(type)}
-                            style={[
-                              styles.dropdownOption,
-                              idx < availableDetailTypes.length - 1 && styles.dropdownOptionBorder,
-                              active && styles.dropdownOptionActive,
-                            ]}
-                          >
-                            <View
-                              style={[
-                                styles.dropdownIconBox,
-                                active && styles.dropdownIconBoxActive,
-                              ]}
-                            >
-                              <Ionicons
-                                name={getDetailIcon(type)}
-                                size={18}
-                                color={active ? colors.primary : colors.textMuted}
-                              />
-                            </View>
-                            <View style={{ flex: 1 }}>
-                              <Text
+            <View style={styles.modalBody}>
+              {modalMode === 'add' ? (
+                <>
+                  <Text style={styles.fieldGroupLabel}>Select Type</Text>
+                  <View style={styles.dropdownWrap}>
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => setDropdownOpen((prev) => !prev)}
+                      style={[styles.dropdownTrigger, dropdownOpen && styles.dropdownTriggerOpen]}
+                    >
+                      {selectedDetailType ? (
+                        <View style={styles.dropdownRowContent}>
+                          <View style={styles.dropdownIconBox}>
+                            <Ionicons
+                              name={getDetailIcon(selectedDetailType)}
+                              size={18}
+                              color={colors.primary}
+                            />
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.dropdownTitle} numberOfLines={1}>
+                              {getDetailLabel(selectedDetailType)}
+                            </Text>
+                            <Text style={styles.dropdownDesc} numberOfLines={1}>
+                              {getDetailDescription(selectedDetailType)}
+                            </Text>
+                          </View>
+                        </View>
+                      ) : (
+                        <Text style={styles.dropdownPlaceholder}>Choose a detail type</Text>
+                      )}
+                      <Ionicons
+                        name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
+                        size={18}
+                        color={colors.textMuted}
+                      />
+                    </TouchableOpacity>
+
+                    {dropdownOpen ? (
+                      <View style={styles.dropdownMenu}>
+                        <ScrollView
+                          nestedScrollEnabled
+                          keyboardShouldPersistTaps="handled"
+                          showsVerticalScrollIndicator={false}
+                        >
+                          {availableDetailTypes.map((type, idx) => {
+                            const active = selectedDetailType === type;
+                            return (
+                              <TouchableOpacity
+                                key={type}
+                                activeOpacity={0.75}
+                                onPress={() => handleSelectDetailType(type)}
                                 style={[
-                                  styles.dropdownTitle,
-                                  active && styles.optionChipTextActive,
+                                  styles.dropdownOption,
+                                  idx < availableDetailTypes.length - 1 &&
+                                    styles.dropdownOptionBorder,
+                                  active && styles.dropdownOptionActive,
                                 ]}
                               >
-                                {getDetailLabel(type)}
-                              </Text>
-                              <Text style={styles.dropdownDesc}>
-                                {getDetailDescription(type)}
-                              </Text>
-                            </View>
-                            {active ? (
-                              <Ionicons name="checkmark-circle" size={19} color={colors.primary} />
-                            ) : null}
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                  ) : null}
-                </View>
+                                <View
+                                  style={[
+                                    styles.dropdownIconBox,
+                                    active && styles.dropdownIconBoxActive,
+                                  ]}
+                                >
+                                  <Ionicons
+                                    name={getDetailIcon(type)}
+                                    size={18}
+                                    color={active ? colors.primary : colors.textMuted}
+                                  />
+                                </View>
+                                <View style={{ flex: 1 }}>
+                                  <Text
+                                    style={[
+                                      styles.dropdownTitle,
+                                      active && styles.optionChipTextActive,
+                                    ]}
+                                  >
+                                    {getDetailLabel(type)}
+                                  </Text>
+                                  <Text style={styles.dropdownDesc} numberOfLines={1}>
+                                    {getDetailDescription(type)}
+                                  </Text>
+                                </View>
+                                {active ? (
+                                  <Ionicons
+                                    name="checkmark-circle"
+                                    size={19}
+                                    color={colors.primary}
+                                  />
+                                ) : null}
+                              </TouchableOpacity>
+                            );
+                          })}
+                        </ScrollView>
+                      </View>
+                    ) : null}
+                  </View>
+                </>
+              ) : null}
 
+              <View style={styles.modalFieldSection}>
                 {selectedDetailType === 'bloodType' ? (
-                  <View style={styles.modalFieldSection}>
+                  <>
                     <Text style={styles.fieldGroupLabel}>{t('bloodTypeLabel')}</Text>
                     <View style={styles.bloodTypeGrid}>
                       {BLOOD_TYPES.map((bt) => (
@@ -681,23 +660,20 @@ export default function EditChildScreen() {
                         </TouchableOpacity>
                       ))}
                     </View>
-                  </View>
+                  </>
                 ) : null}
 
                 {selectedDetailType === 'languages' ? (
-                  <View style={styles.modalFieldSection}>
-                    <InputField
-                      label={t('spokenLanguages')}
-                      value={draftValue}
-                      onChangeText={setDraftValue}
-                      placeholder="e.g. English, Spanish"
-                      autoFocus
-                    />
-                  </View>
+                  <InputField
+                    label={t('spokenLanguages')}
+                    value={draftValue}
+                    onChangeText={setDraftValue}
+                    placeholder="e.g. English, Spanish"
+                  />
                 ) : null}
 
                 {selectedDetailType === 'allergies' ? (
-                  <View style={styles.modalFieldSection}>
+                  <>
                     <Text style={styles.fieldGroupLabel}>{t('allergySeverityLabel')}</Text>
                     <View style={styles.optionRow}>
                       {SEVERITY_OPTIONS.map((sev) => {
@@ -736,45 +712,52 @@ export default function EditChildScreen() {
                       multiline
                       placeholder="e.g. Peanut allergy, dairy..."
                     />
-                  </View>
+                  </>
                 ) : null}
 
                 {selectedDetailType === 'conditions' ? (
-                  <View style={styles.modalFieldSection}>
-                    <InputField
-                      label={t('medicalConditions')}
-                      value={draftValue}
-                      onChangeText={setDraftValue}
-                      multiline
-                      placeholder="e.g. Asthma, Type 1 Diabetes..."
-                      autoFocus
-                    />
-                  </View>
+                  <InputField
+                    label={t('medicalConditions')}
+                    value={draftValue}
+                    onChangeText={setDraftValue}
+                    multiline
+                    placeholder="e.g. Asthma, Type 1 Diabetes..."
+                  />
                 ) : null}
 
                 {selectedDetailType === 'emergencyInstructions' ? (
-                  <View style={styles.modalFieldSection}>
-                    <InputField
-                      label={t('medicalProtocol')}
-                      value={draftValue}
-                      onChangeText={setDraftValue}
-                      multiline
-                      placeholder="e.g. EpiPen in outer backpack pocket..."
-                      autoFocus
-                    />
-                  </View>
+                  <InputField
+                    label={t('medicalProtocol')}
+                    value={draftValue}
+                    onChangeText={setDraftValue}
+                    multiline
+                    placeholder="e.g. EpiPen in outer backpack pocket..."
+                  />
                 ) : null}
+              </View>
 
+              <View style={styles.modalActionsRow}>
+                {modalMode === 'edit' ? (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    onPress={handleDeleteDetail}
+                    disabled={savingDetail}
+                    style={styles.deleteDetailBtn}
+                    accessibilityLabel={t('delete')}
+                  >
+                    <Ionicons name="trash-outline" size={20} color={colors.danger} />
+                  </TouchableOpacity>
+                ) : null}
                 <PrimaryButton
                   title={t('save')}
                   onPress={handleSaveNewDetail}
                   loading={savingDetail}
                   disabled={!selectedDetailType || !draftValue.trim()}
-                  style={{ marginTop: 8 }}
+                  style={{ flex: 1 }}
                 />
-              </ScrollView>
-            </Pressable>
-          </KeyboardAvoidingView>
+              </View>
+            </View>
+          </Pressable>
         </Pressable>
       </Modal>
     </View>
@@ -791,23 +774,66 @@ const createStyles = (colors: ThemeColors) => ({
     alignItems: 'flex-start' as const,
   },
   colItem: { flex: 1 },
-  optionalSection: {
-    marginTop: 4,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
+  detailsListWrap: {
+    marginTop: 6,
+    marginBottom: 8,
   },
-  optionalHeader: {
+  detailsSectionHeading: {
+    fontSize: 14,
+    fontWeight: '800' as const,
+    color: colors.text,
+    marginBottom: 8,
+  },
+  detailsCard: {
+    backgroundColor: colors.surface,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden' as const,
+  },
+  detailRow: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    marginBottom: 6,
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
   },
-  subLabel: {
+  detailRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  detailRowHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 8,
+  },
+  detailRowLabel: {
     fontSize: 12,
-    fontWeight: '600' as const,
+    fontWeight: '700' as const,
     color: colors.textMuted,
-    marginBottom: 6,
+  },
+  detailRowValue: {
+    fontSize: 14,
+    fontWeight: '600' as const,
+    color: colors.text,
+    marginTop: 3,
+    lineHeight: 20,
+  },
+  modalActionsRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: 10,
+    marginTop: 8,
+  },
+  deleteDetailBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: Radii.md,
+    backgroundColor: colors.dangerSoft,
+    borderWidth: 1,
+    borderColor: colors.dangerBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   fieldGroupLabel: {
     fontSize: 13,
@@ -861,19 +887,16 @@ const createStyles = (colors: ThemeColors) => ({
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(10, 6, 28, 0.55)',
-    justifyContent: 'center' as const,
-    padding: 20,
-  },
-  modalKbdWrap: {
-    width: '100%' as const,
+    justifyContent: 'flex-start' as const,
+    paddingTop: 96,
+    paddingHorizontal: 20,
   },
   modalCard: {
     backgroundColor: colors.surface,
     borderRadius: Radii.xl,
     borderWidth: 1,
     borderColor: colors.border,
-    maxHeight: '85%' as const,
-    overflow: 'hidden' as const,
+    overflow: 'visible' as const,
   },
   modalHeader: {
     flexDirection: 'row' as const,
@@ -887,6 +910,8 @@ const createStyles = (colors: ThemeColors) => ({
   modalTitle: { fontSize: 17, fontWeight: '800' as const, color: colors.text },
   modalBody: { padding: 18 },
   dropdownWrap: {
+    position: 'relative' as const,
+    zIndex: 30,
     marginBottom: 16,
   },
   dropdownTrigger: {
@@ -938,12 +963,23 @@ const createStyles = (colors: ThemeColors) => ({
     color: colors.textLight,
   },
   dropdownMenu: {
+    position: 'absolute' as const,
+    top: '100%' as const,
+    left: 0,
+    right: 0,
     marginTop: 6,
+    maxHeight: 240,
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     overflow: 'hidden' as const,
+    zIndex: 40,
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
   },
   dropdownOption: {
     flexDirection: 'row' as const,
@@ -960,6 +996,7 @@ const createStyles = (colors: ThemeColors) => ({
     backgroundColor: colors.primarySoft,
   },
   modalFieldSection: {
+    minHeight: 165,
     marginTop: 4,
   },
 });
