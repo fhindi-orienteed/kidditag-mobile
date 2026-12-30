@@ -158,98 +158,100 @@ export default function OverviewScreen() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
+
+      {/* Branded Purple Hero Header (Sticky / Non-scrolling) */}
+      <View style={[styles.hero, { paddingTop: Math.max(insets.top, 16) + 12 }]}>
+        <View style={styles.decorCircleLarge} />
+        <View style={styles.decorCircleSmall} />
+
+        {/* Top Bar */}
+        <View style={styles.heroTopRow}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/settings/profile')}
+            style={styles.profileRow}
+          >
+            <View style={styles.avatarRing}>
+              <Text style={styles.avatarText}>{initials}</Text>
+            </View>
+            <View>
+              <Text style={styles.greetingSub}>{t('welcomeBack')}</Text>
+              <Text style={styles.greetingName} numberOfLines={1}>
+                {displayName}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => router.push('/notifications')}
+            style={styles.bellBtn}
+            accessibilityLabel="Notifications"
+          >
+            <Ionicons name="notifications-outline" size={22} color="#ffffff" />
+            {counts.unread > 0 ? (
+              <View style={styles.bellBadge}>
+                <Text style={styles.bellBadgeText}>
+                  {counts.unread > 99 ? '99+' : counts.unread}
+                </Text>
+              </View>
+            ) : null}
+          </TouchableOpacity>
+        </View>
+
+        {/* Protection Status Pill */}
+        <View style={styles.shieldPill}>
+          <View style={styles.shieldDot} />
+          <Ionicons name="shield-checkmark" size={14} color="#86efac" />
+          <Text style={styles.shieldText}>
+            {t('safetyShieldActive')}
+          </Text>
+        </View>
+
+        {/* Quick Actions */}
+        <View style={styles.quickRow}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/(tabs)/children')}
+            style={styles.quickBtn}
+          >
+            <Ionicons name="person-add-outline" size={16} color="#ffffff" />
+            <Text style={styles.quickBtnText}>{t('tabChildren')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/(tabs)/tags')}
+            style={styles.quickBtn}
+          >
+            <Ionicons name="qr-code-outline" size={16} color="#ffffff" />
+            <Text style={styles.quickBtnText}>{t('tabTags')}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/(tabs)/contacts')}
+            style={styles.quickBtn}
+          >
+            <Ionicons name="call-outline" size={16} color="#ffffff" />
+            <Text style={styles.quickBtnText}>{t('tabContacts')}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <ScrollView
+        style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#ffffff"
+            tintColor={colors.primary}
             colors={[colors.primary]}
           />
         }
       >
-        {/* Branded Purple Hero Header */}
-        <View style={[styles.hero, { paddingTop: Math.max(insets.top, 16) + 12 }]}>
-          <View style={styles.decorCircleLarge} />
-          <View style={styles.decorCircleSmall} />
-
-          {/* Top Bar */}
-          <View style={styles.heroTopRow}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => router.push('/settings/profile')}
-              style={styles.profileRow}
-            >
-              <View style={styles.avatarRing}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-              <View>
-                <Text style={styles.greetingSub}>{t('welcomeBack')}</Text>
-                <Text style={styles.greetingName} numberOfLines={1}>
-                  {displayName}
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={() => router.push('/notifications')}
-              style={styles.bellBtn}
-              accessibilityLabel="Notifications"
-            >
-              <Ionicons name="notifications-outline" size={22} color="#ffffff" />
-              {counts.unread > 0 ? (
-                <View style={styles.bellBadge}>
-                  <Text style={styles.bellBadgeText}>
-                    {counts.unread > 99 ? '99+' : counts.unread}
-                  </Text>
-                </View>
-              ) : null}
-            </TouchableOpacity>
-          </View>
-
-          {/* Protection Status Pill */}
-          <View style={styles.shieldPill}>
-            <View style={styles.shieldDot} />
-            <Ionicons name="shield-checkmark" size={14} color="#86efac" />
-            <Text style={styles.shieldText}>
-              {t('safetyShieldActive')}
-            </Text>
-          </View>
-
-          {/* Quick Actions */}
-          <View style={styles.quickRow}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => router.push('/(tabs)/children')}
-              style={styles.quickBtn}
-            >
-              <Ionicons name="person-add-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>{t('tabChildren')}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => router.push('/(tabs)/tags')}
-              style={styles.quickBtn}
-            >
-              <Ionicons name="qr-code-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>{t('tabTags')}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={() => router.push('/(tabs)/contacts')}
-              style={styles.quickBtn}
-            >
-              <Ionicons name="call-outline" size={16} color="#ffffff" />
-              <Text style={styles.quickBtnText}>{t('tabContacts')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
         {/* Body Content */}
         <View style={styles.body}>
           {/* Stats Grid */}

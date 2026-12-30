@@ -2,13 +2,13 @@ import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Linking,
   Modal,
+  Pressable,
   RefreshControl,
   ScrollView,
   Share,
-  StyleSheet,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -19,7 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLanguage } from '../../src/context/LanguageContext';
 import { useTheme, useThemedStyles } from '../../src/context/ThemeContext';
 import api, { WEB_BASE_URL, unwrapData } from '../../src/services/api';
-import { Badge, Card, InputField, PrimaryButton } from '../../src/components/UI';
+import { Badge, Card, PrimaryButton } from '../../src/components/UI';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { Radii, ThemeColors } from '../../src/theme';
 import type {
@@ -28,9 +28,6 @@ import type {
   EmergencyContact,
   TagScanRecord,
 } from '../../src/types';
-
-const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-const SEVERITY_OPTIONS = ['HIGH', 'MODERATE', 'MILD'] as const;
 
 function calculateAge(dob?: string | null): number | null {
   if (!dob) return null;
@@ -59,25 +56,9 @@ export default function ChildDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Edit Child Modal State
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [savingChild, setSavingChild] = useState(false);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [dateOfBirth, setDateOfBirth] = useState('');
-  const [gender, setGender] = useState<'Male' | 'Female'>('Male');
-  const [bloodType, setBloodType] = useState('');
-  const [languages, setLanguages] = useState('');
-  const [allergySeverity, setAllergySeverity] = useState<'HIGH' | 'MODERATE' | 'MILD'>('HIGH');
-  const [allergies, setAllergies] = useState('');
-  const [conditions, setConditions] = useState('');
-  const [emergencyInstructions, setEmergencyInstructions] = useState('');
-  const [medicalInfo, setMedicalInfo] = useState('');
-
-  // Link Smart Tag Modal State
-  const [tagModalVisible, setTagModalVisible] = useState(false);
-  const [tagCode, setTagCode] = useState('');
-  const [savingTag, setSavingTag] = useState(false);
+  // QR Code Viewer Modal State
+  const [qrModalVisible, setQrModalVisible] = useState(false);
+  const [activeQrTagIndex, setActiveQrTagIndex] = useState(0);
 
   // Manage Linked Contacts Modal State
   const [contactsModalVisible, setContactsModalVisible] = useState(false);
@@ -123,51 +104,7 @@ export default function ChildDetailsScreen() {
 
   const openEditModal = () => {
     if (!child) return;
-    const parts = (child.name || '').trim().split(/\s+/);
-    setFirstName(child.firstName || parts[0] || '');
-    setLastName(child.lastName || parts.slice(1).join(' ') || '');
-    setDateOfBirth(child.dateOfBirth ? child.dateOfBirth.slice(0, 10) : '');
-    setGender(child.gender?.toLowerCase() === 'female' ? 'Female' : 'Male');
-    setBloodType(child.bloodType || '');
-    setLanguages(child.languages || '');
-    const sev = (child.allergySeverity || 'HIGH').toUpperCase();
-    setAllergySeverity(sev === 'MODERATE' || sev === 'MILD' ? sev : 'HIGH');
-    setAllergies(child.allergies || '');
-    setConditions(child.conditions || '');
-    setEmergencyInstructions(child.emergencyInstructions || '');
-    setMedicalInfo(child.medicalInfo || '');
-    setEditModalVisible(true);
-  };
-
-  const handleSaveChild = async () => {
-    if (!child) return;
-    if (!firstName.trim() || !dateOfBirth.trim()) {
-      Alert.alert(t('error'), `${t('firstName')} & ${t('dob')} (YYYY-MM-DD)`);
-      return;
-    }
-    setSavingChild(true);
-    try {
-      await api.put(`/children/${child.id}`, {
-        firstName: firstName.trim(),
-        lastName: lastName.trim() || undefined,
-        name: `${firstName.trim()} ${lastName.trim()}`.trim(),
-        dateOfBirth: dateOfBirth.trim(),
-        gender,
-        bloodType: bloodType.trim() || undefined,
-        languages: languages.trim() || undefined,
-        allergySeverity: allergies.trim() ? allergySeverity : undefined,
-        allergies: allergies.trim() || undefined,
-        conditions: conditions.trim() || undefined,
-        emergencyInstructions: emergencyInstructions.trim() || undefined,
-        medicalInfo: medicalInfo.trim() || undefined,
-      });
-      setEditModalVisible(false);
-      await loadChildDetails();
-    } catch (err: any) {
-      Alert.alert(t('error'), err.message || 'Could not update child profile.');
-    } finally {
-      setSavingChild(false);
-    }
+    router.push(`/children/edit/${child.id}` as any);
   };
 
   const handleDeleteChild = () => {
@@ -209,58 +146,12 @@ export default function ChildDetailsScreen() {
     }
   };
 
-  const handleLinkTag = async () => {
-    if (!child || !tagCode.trim()) return;
-    setSavingTag(true);
-    try {
-      await api.post('/tags', {
-        tagCode: tagCode.trim().toUpperCase(),
-        childId: child.id,
-        technologies: ['QR', 'NFC'],
-      });
-      setTagCode('');
-      setTagModalVisible(false);
-      await loadChildDetails();
-    } catch (err: any) {
-      Alert.alert(t('error'), err.message || 'Could not link tag.');
-    } finally {
-      setSavingTag(false);
-    }
-  };
-
-  const handleToggleTagActive = async (tag: ChildTagSummary) => {
-    try {
-      await api.put(`/tags/${tag.id}`, { isActive: !tag.isActive });
-      await loadChildDetails();
-    } catch (err: any) {
-      Alert.alert(t('error'), err.message || 'Failed to update tag status.');
-    }
-  };
-
   const handleShareTag = async (tag: ChildTagSummary) => {
     const url = `${WEB_BASE_URL}/scan/${tag.tagCode}`;
     await Share.share({
       message: `KiddiTag Emergency Profile (${tag.tagCode}): ${url}`,
       url,
     });
-  };
-
-  const handleDeleteTag = (tag: ChildTagSummary) => {
-    Alert.alert(t('deleteTagTitle'), `${tag.tagCode}?`, [
-      { text: t('cancel'), style: 'cancel' },
-      {
-        text: t('delete'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await api.delete(`/tags/${tag.id}`);
-            await loadChildDetails();
-          } catch (err: any) {
-            Alert.alert(t('error'), err.message || 'Failed to delete tag.');
-          }
-        },
-      },
-    ]);
   };
 
   const openManageContacts = () => {
@@ -355,6 +246,63 @@ export default function ChildDetailsScreen() {
 
   const linkedTags = child.tags || [];
   const linkedContacts = child.contacts || [];
+  const bloodType = child.bloodType?.trim() || '';
+  const languages = child.languages?.trim() || '';
+  const allergies = child.allergies?.trim() || '';
+  const conditions = child.conditions?.trim() || '';
+  const protocol = (child.emergencyInstructions || child.medicalInfo || '').trim();
+
+  const medicalSections: React.ReactNode[] = [];
+  if (bloodType || languages) {
+    medicalSections.push(
+      <View key="basics" style={styles.infoGrid}>
+        {bloodType ? (
+          <View style={styles.infoGridItem}>
+            <Text style={styles.infoLabel}>{t('bloodTypeLabel')}</Text>
+            <Text style={styles.infoValue}>{bloodType}</Text>
+          </View>
+        ) : null}
+        {languages ? (
+          <View style={styles.infoGridItem}>
+            <Text style={styles.infoLabel}>{t('spokenLanguages')}</Text>
+            <Text style={styles.infoValue}>{languages}</Text>
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+  if (allergies) {
+    medicalSections.push(
+      <View key="allergies" style={styles.infoBlock}>
+        <View style={styles.labelWithBadge}>
+          <Text style={styles.infoLabel}>{t('knownAllergies')}</Text>
+          <Badge label={severityLabel} tone={severityTone} />
+        </View>
+        <Text style={styles.infoValue}>{allergies}</Text>
+      </View>
+    );
+  }
+  if (conditions) {
+    medicalSections.push(
+      <View key="conditions" style={styles.infoBlock}>
+        <Text style={styles.infoLabel}>{t('medicalConditions')}</Text>
+        <Text style={styles.infoValue}>{conditions}</Text>
+      </View>
+    );
+  }
+  if (protocol) {
+    medicalSections.push(
+      <View key="protocol" style={styles.infoBlock}>
+        <Text style={styles.infoLabel}>{t('medicalProtocol')}</Text>
+        <Text style={styles.infoValue}>{protocol}</Text>
+      </View>
+    );
+  }
+  const activeQrTag = linkedTags[activeQrTagIndex] || linkedTags[0] || null;
+  const activeQrUrl = activeQrTag ? `${WEB_BASE_URL}/scan/${activeQrTag.tagCode}` : '';
+  const activeQrImageUrl = activeQrUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=12&color=140d3a&bgcolor=ffffff&data=${encodeURIComponent(activeQrUrl)}`
+    : '';
 
   return (
     <View style={styles.container}>
@@ -397,17 +345,12 @@ export default function ChildDetailsScreen() {
 
           <View style={styles.quickActionsRow}>
             <TouchableOpacity
-              style={[styles.quickActionBtn, { backgroundColor: colors.primarySoft, borderColor: colors.primaryBorder }]}
-              onPress={openEditModal}
-              accessibilityLabel={t('editAction')}
-            >
-              <Ionicons name="create-outline" size={20} color={colors.primary} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
               style={[styles.quickActionBtn, { backgroundColor: colors.greenSoft, borderColor: colors.greenBorder }]}
-              onPress={() => setTagModalVisible(true)}
-              accessibilityLabel={t('linkTagBtn')}
+              onPress={() => {
+                setActiveQrTagIndex(0);
+                setQrModalVisible(true);
+              }}
+              accessibilityLabel="Show QR Code"
             >
               <Ionicons name="qr-code-outline" size={20} color={colors.green} />
             </TouchableOpacity>
@@ -431,67 +374,27 @@ export default function ChildDetailsScreen() {
         </Card>
 
         {/* Medical & Health Info */}
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionTitle}>{t('medicalHealthInfo')}</Text>
-          <TouchableOpacity
-            onPress={openEditModal}
-            style={styles.sectionIconBtn}
-            accessibilityLabel={t('editAction')}
-          >
-            <Ionicons name="create-outline" size={17} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-        <Card style={styles.sectionCard}>
-          <View style={styles.infoGrid}>
-            <View style={styles.infoGridItem}>
-              <Text style={styles.infoLabel}>{t('bloodTypeLabel')}</Text>
-              <Text style={styles.infoValue}>{child.bloodType || t('noneSpecified')}</Text>
+        {medicalSections.length > 0 ? (
+          <>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.sectionTitle}>{t('medicalHealthInfo')}</Text>
             </View>
-            <View style={styles.infoGridItem}>
-              <Text style={styles.infoLabel}>{t('spokenLanguages')}</Text>
-              <Text style={styles.infoValue}>{child.languages || t('noneSpecified')}</Text>
-            </View>
-          </View>
+            <Card style={styles.sectionCard}>
+              {medicalSections.map((section, idx) => (
+                <React.Fragment key={idx}>
+                  {idx > 0 ? <View style={styles.divider} /> : null}
+                  {section}
+                </React.Fragment>
+              ))}
+            </Card>
+          </>
+        ) : null}
 
-          <View style={styles.divider} />
-
-          <View style={styles.infoBlock}>
-            <View style={styles.labelWithBadge}>
-              <Text style={styles.infoLabel}>{t('knownAllergies')}</Text>
-              {child.allergies ? <Badge label={severityLabel} tone={severityTone} /> : null}
-            </View>
-            <Text style={styles.infoValue}>{child.allergies || t('noneSpecified')}</Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoBlock}>
-            <Text style={styles.infoLabel}>{t('medicalConditions')}</Text>
-            <Text style={styles.infoValue}>{child.conditions || t('noneSpecified')}</Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.infoBlock}>
-            <Text style={styles.infoLabel}>{t('medicalProtocol')}</Text>
-            <Text style={styles.infoValue}>
-              {child.emergencyInstructions || child.medicalInfo || t('noneSpecified')}
-            </Text>
-          </View>
-        </Card>
-
-        {/* Linked Smart Tags */}
+        {/* Linked Smart Tags (Read-only) */}
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>
             {t('linkedTagsSection')} ({linkedTags.length})
           </Text>
-          <TouchableOpacity
-            onPress={() => setTagModalVisible(true)}
-            style={styles.sectionIconBtn}
-            accessibilityLabel={t('linkTagBtn')}
-          >
-            <Ionicons name="add" size={19} color={colors.primary} />
-          </TouchableOpacity>
         </View>
         <Card style={styles.sectionCard}>
           {linkedTags.length === 0 ? (
@@ -517,38 +420,6 @@ export default function ChildDetailsScreen() {
                     label={tag.isActive ? t('active') : t('paused')}
                     tone={tag.isActive ? 'green' : 'slate'}
                   />
-                </View>
-
-                <View style={styles.tagActionsBar}>
-                  <View style={styles.switchWrap}>
-                    <Text style={styles.switchText}>{t('tagActive')}</Text>
-                    <Switch
-                      value={tag.isActive}
-                      onValueChange={() => handleToggleTagActive(tag)}
-                      trackColor={{ true: colors.primary, false: colors.border }}
-                    />
-                  </View>
-
-                  <View style={styles.rowIcons}>
-                    <TouchableOpacity
-                      onPress={() => Linking.openURL(`${WEB_BASE_URL}/scan/${tag.tagCode}`)}
-                      style={styles.smallIconBtn}
-                    >
-                      <Ionicons name="open-outline" size={18} color={colors.primary} />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => handleShareTag(tag)}
-                      style={styles.smallIconBtn}
-                    >
-                      <Ionicons name="share-outline" size={18} color={colors.blue} />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => handleDeleteTag(tag)}
-                      style={styles.smallIconBtn}
-                    >
-                      <Ionicons name="trash-outline" size={18} color={colors.danger} />
-                    </TouchableOpacity>
-                  </View>
                 </View>
               </View>
             ))
@@ -592,19 +463,9 @@ export default function ChildDetailsScreen() {
                     {contact.phoneNumber ? (
                       <Text style={styles.itemSub}>{contact.phoneNumber}</Text>
                     ) : null}
-                    {contact.relationship ? (
-                      <View style={{ marginTop: 4 }}>
-                        <Badge label={contact.relationship} tone="purple" />
-                      </View>
-                    ) : null}
                   </View>
-                  {contact.phoneNumber ? (
-                    <TouchableOpacity
-                      onPress={() => Linking.openURL(`tel:${contact.phoneNumber}`)}
-                      style={styles.callBtn}
-                    >
-                      <Ionicons name="call" size={18} color={colors.green} />
-                    </TouchableOpacity>
+                  {contact.relationship ? (
+                    <Badge label={contact.relationship} tone="purple" />
                   ) : null}
                 </View>
               );
@@ -663,169 +524,88 @@ export default function ChildDetailsScreen() {
         </Card>
       </ScrollView>
 
-      {/* Edit Child & Medical File Modal */}
-      <Modal visible={editModalVisible} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalWrap}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('editChildProfile')}</Text>
-            <TouchableOpacity onPress={() => setEditModalVisible(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField
-              label={`${t('firstName')} *`}
-              value={firstName}
-              onChangeText={setFirstName}
-              placeholder="e.g. Maya"
-            />
-            <InputField
-              label={t('lastName')}
-              value={lastName}
-              onChangeText={setLastName}
-              placeholder="e.g. Sinclair"
-            />
-            <InputField
-              label={t('dobInputLabel')}
-              value={dateOfBirth}
-              onChangeText={setDateOfBirth}
-              placeholder="2019-05-14"
-            />
-
-            <Text style={styles.fieldGroupLabel}>{t('genderLabel')}</Text>
-            <View style={styles.optionRow}>
-              {(['Male', 'Female'] as const).map((g) => (
-                <TouchableOpacity
-                  key={g}
-                  onPress={() => setGender(g)}
-                  style={[styles.optionChip, gender === g && styles.optionChipActive]}
-                >
-                  <Text style={[styles.optionChipText, gender === g && styles.optionChipTextActive]}>
-                    {g === 'Male' ? t('male') : t('female')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+      {/* QR Code Display Modal */}
+      <Modal
+        visible={qrModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setQrModalVisible(false)}
+      >
+        <Pressable style={styles.qrBackdrop} onPress={() => setQrModalVisible(false)}>
+          <Pressable style={styles.qrModalCard} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.qrHeader}>
+              <Text style={styles.qrTitle}>{child.name}</Text>
+              <TouchableOpacity onPress={() => setQrModalVisible(false)}>
+                <Ionicons name="close" size={22} color={colors.text} />
+              </TouchableOpacity>
             </View>
 
-            <Text style={styles.fieldGroupLabel}>{t('bloodTypeLabel')}</Text>
-            <View style={styles.bloodTypeGrid}>
-              {BLOOD_TYPES.map((bt) => (
-                <TouchableOpacity
-                  key={bt}
-                  onPress={() => setBloodType(bloodType === bt ? '' : bt)}
-                  style={[styles.bloodChip, bloodType === bt && styles.optionChipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.optionChipText,
-                      bloodType === bt && styles.optionChipTextActive,
-                    ]}
-                  >
-                    {bt}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <InputField
-              label={t('spokenLanguages')}
-              value={languages}
-              onChangeText={setLanguages}
-              placeholder="e.g. English, Spanish"
-            />
-
-            <Text style={styles.fieldGroupLabel}>{t('allergySeverityLabel')}</Text>
-            <View style={styles.optionRow}>
-              {SEVERITY_OPTIONS.map((sev) => {
-                const label =
-                  sev === 'MILD'
-                    ? t('severityMild')
-                    : sev === 'MODERATE'
-                      ? t('severityModerate')
-                      : t('severityHigh');
-                return (
-                  <TouchableOpacity
-                    key={sev}
-                    onPress={() => setAllergySeverity(sev)}
-                    style={[
-                      styles.optionChip,
-                      allergySeverity === sev && styles.optionChipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.optionChipText,
-                        allergySeverity === sev && styles.optionChipTextActive,
-                      ]}
-                      numberOfLines={1}
+            {linkedTags.length > 1 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.qrTabsRow}
+              >
+                {linkedTags.map((tg, idx) => {
+                  const selected = idx === activeQrTagIndex;
+                  return (
+                    <TouchableOpacity
+                      key={tg.id}
+                      onPress={() => setActiveQrTagIndex(idx)}
+                      style={[styles.qrTabPill, selected && styles.qrTabPillActive]}
                     >
-                      {label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
+                      <Text style={[styles.qrTabText, selected && styles.qrTabTextActive]}>
+                        {tg.tagCode}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
 
-            <InputField
-              label={t('knownAllergies')}
-              value={allergies}
-              onChangeText={setAllergies}
-              multiline
-              placeholder="e.g. Peanut allergy, dairy..."
-            />
+            {activeQrTag ? (
+              <View style={styles.qrBody}>
+                <View style={styles.qrImageFrame}>
+                  <Image
+                    source={{ uri: activeQrImageUrl }}
+                    style={styles.qrImage}
+                    resizeMode="contain"
+                  />
+                </View>
 
-            <InputField
-              label={t('medicalConditions')}
-              value={conditions}
-              onChangeText={setConditions}
-              multiline
-              placeholder="e.g. Asthma, Type 1 Diabetes..."
-            />
+                <View style={{ marginTop: 14, alignItems: 'center' }}>
+                  <Badge label={activeQrTag.tagCode} tone="purple" />
+                </View>
+                <Text style={styles.qrUrlText} numberOfLines={1}>
+                  {activeQrUrl}
+                </Text>
 
-            <InputField
-              label={t('medicalProtocol')}
-              value={emergencyInstructions}
-              onChangeText={setEmergencyInstructions}
-              multiline
-              placeholder="e.g. EpiPen in outer backpack pocket..."
-            />
-
-            <PrimaryButton
-              title={t('saveChanges')}
-              onPress={handleSaveChild}
-              loading={savingChild}
-              style={{ marginTop: 8 }}
-            />
-          </ScrollView>
-        </View>
-      </Modal>
-
-      {/* Link Smart Tag Modal */}
-      <Modal visible={tagModalVisible} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalWrap}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{t('activateSmartTag')}</Text>
-            <TouchableOpacity onPress={() => setTagModalVisible(false)}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-          <ScrollView contentContainerStyle={styles.modalBody} keyboardShouldPersistTaps="handled">
-            <InputField
-              label={t('tagCodeLabel')}
-              value={tagCode}
-              onChangeText={setTagCode}
-              autoCapitalize="characters"
-              placeholder="e.g. KID-8842"
-            />
-            <PrimaryButton
-              title={t('activateTag')}
-              onPress={handleLinkTag}
-              loading={savingTag}
-              disabled={!tagCode.trim()}
-              style={{ marginTop: 8 }}
-            />
-          </ScrollView>
-        </View>
+                <View style={styles.qrActionsRow}>
+                  <PrimaryButton
+                    title={t('shareTagLink')}
+                    onPress={() => handleShareTag(activeQrTag)}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </View>
+            ) : (
+              <View style={styles.qrEmptyWrap}>
+                <View style={styles.qrEmptyIcon}>
+                  <Ionicons name="qr-code-outline" size={34} color={colors.primary} />
+                </View>
+                <Text style={styles.qrEmptyText}>{t('noLinkedTags')}</Text>
+                <PrimaryButton
+                  title={t('tabTags')}
+                  onPress={() => {
+                    setQrModalVisible(false);
+                    router.push('/(tabs)/tags');
+                  }}
+                  style={{ width: '100%', marginTop: 14 }}
+                />
+              </View>
+            )}
+          </Pressable>
+        </Pressable>
       </Modal>
 
       {/* Manage Linked Emergency Contacts Modal */}
@@ -920,15 +700,16 @@ const createStyles = (colors: ThemeColors) => ({
   heroBadges: { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 6, marginTop: 8 },
   quickActionsRow: {
     flexDirection: 'row' as const,
-    gap: 8,
+    justifyContent: 'center' as const,
+    gap: 12,
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: colors.borderSubtle,
   },
   quickActionBtn: {
-    flex: 1,
-    height: 42,
+    width: 46,
+    height: 46,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     borderRadius: Radii.md,
@@ -1014,14 +795,6 @@ const createStyles = (colors: ThemeColors) => ({
     justifyContent: 'center' as const,
   },
   contactAvatarText: { fontSize: 14, fontWeight: '800' as const, color: colors.blue },
-  callBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.greenSoft,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
   mapPill: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
@@ -1109,5 +882,106 @@ const createStyles = (colors: ThemeColors) => ({
     paddingVertical: 8,
     fontSize: 13,
     color: colors.text,
+  },
+  qrBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(10, 6, 28, 0.55)',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    padding: 22,
+  },
+  qrModalCard: {
+    width: '100%' as const,
+    maxWidth: 360,
+    backgroundColor: colors.surface,
+    borderRadius: 24,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  qrHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    marginBottom: 14,
+  },
+  qrTitle: {
+    fontSize: 18,
+    fontWeight: '800' as const,
+    color: colors.text,
+  },
+  qrTabsRow: {
+    gap: 8,
+    marginBottom: 14,
+  },
+  qrTabPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Radii.pill,
+    backgroundColor: colors.bg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  qrTabPillActive: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
+  qrTabText: {
+    fontSize: 12,
+    fontWeight: '700' as const,
+    color: colors.textBody,
+  },
+  qrTabTextActive: {
+    color: colors.primary,
+  },
+  qrBody: {
+    alignItems: 'center' as const,
+  },
+  qrImageFrame: {
+    width: 230,
+    height: 230,
+    borderRadius: 20,
+    backgroundColor: '#ffffff',
+    padding: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
+  qrImage: {
+    width: 206,
+    height: 206,
+  },
+  qrUrlText: {
+    marginTop: 8,
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center' as const,
+  },
+  qrActionsRow: {
+    flexDirection: 'row' as const,
+    width: '100%' as const,
+    marginTop: 18,
+    gap: 10,
+  },
+  qrEmptyWrap: {
+    alignItems: 'center' as const,
+    paddingVertical: 14,
+  },
+  qrEmptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primarySoft,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    marginBottom: 12,
+  },
+  qrEmptyText: {
+    fontSize: 14,
+    color: colors.textMuted,
+    textAlign: 'center' as const,
   },
 });
